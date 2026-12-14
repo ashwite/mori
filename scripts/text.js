@@ -39,7 +39,6 @@ const uiText = {
   viewSettings: ['Ansicht', 'View'],
   textLarger: ['Schrift größer', 'Larger text'],
   textSmaller: ['Schrift kleiner', 'Smaller text'],
-  plainView: ['Schlichte Ansicht: schwarz auf weiß, ohne Bilder', 'Plain view: black on white, no images'],
   overviewPrevious: ['Vorheriges Rätsel', 'Previous puzzle'],
   overviewNext: ['Nächstes Rätsel', 'Next puzzle'],
   infoNavigation: ['Impressum und Datenschutz', 'Legal notice and privacy'],

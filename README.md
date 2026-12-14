@@ -63,7 +63,7 @@ Die Anleitungen zu allen Spielen findest du über **Anleitung** im Startbereich 
 
 ## Ansicht
 
-Ganz oben rechts, neben Impressum und Datenschutz, stehen drei Knöpfe. **+** und **−** machen die Schrift größer oder kleiner, **ø** schaltet die schlichte Ansicht ein: alles außer dem Startbereich schwarz auf weiß, ohne Hintergrundbild, Kartenbilder und Glas. Die Wahl merkt sich der Browser. Das macht `scripts/view-settings.js`. Es läuft schon im `<head>`, damit beim Laden nicht kurz die alte Ansicht aufblitzt.
+Ganz oben rechts, neben Impressum und Datenschutz, stehen drei Knöpfe. **+** und **−** machen die Schrift größer oder kleiner, der **Punkt** wechselt reihum zwischen drei Designs. Seine Farbe zeigt, welches an ist: bunt ist Ghibli (Standard, mit Bildern), weiß ist hell (schwarz auf weiß) und schwarz ist dunkel (weiß auf schwarz). Hell und dunkel zeigen außer im Startbereich kein Hintergrundbild, keine Kartenbilder und kein Glas. Die Wahl merkt sich der Browser. Das macht `scripts/view-settings.js`. Es läuft schon im `<head>`, damit beim Laden nicht kurz das falsche Design aufblitzt.
 
 ## Hintergrund des Tages
 

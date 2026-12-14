@@ -1246,7 +1246,7 @@ html.at-hero body::before { opacity: 0; }
    multipliziert, nur der Startbereich nicht. Text ohne eigene Größe erbt sie von html und wächst deshalb mit. */
 html { font-size: calc(16px * var(--text-scale, 1)); }
 
-/* ANSICHTSKNÖPFE · + und − ändern die Schriftgröße, ø schaltet die schlichte Ansicht. Sie stehen ganz oben rechts links neben Impressum und Datenschutz.
+/* ANSICHTSKNÖPFE · + und − ändern die Schriftgröße, der Punkt wechselt das Design. Sie stehen ganz oben rechts links neben Impressum und Datenschutz.
    Sie sehen aus wie die Links daneben: nur das Zeichen, ohne Fläche. Ihre Größe bleibt fest, damit sie beim Vergrößern nicht wegspringen.
    Die Knöpfe sind breiter als das Zeichen, damit man sie am Handy gut trifft. */
 .view-controls { display: flex; gap: 2px; }
@@ -1260,31 +1260,50 @@ html { font-size: calc(16px * var(--text-scale, 1)); }
   color: var(--ink);
 }
 .view-controls button:disabled { opacity: .35; cursor: default; }
-/* Ist die schlichte Ansicht an, ist das ø unterstrichen, wie die aktive Sprache. */
-.view-controls button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+/* DESIGN-PUNKT · Seine Farbe zeigt das Design: bunt ist Ghibli, weiß ist hell, schwarz ist dunkel.
+   Eine feine Linie in Schriftfarbe hält den weißen Punkt auf Weiß und den schwarzen auf Schwarz sichtbar.
+   outline statt box-shadow, weil die schwarz-weißen Designs alle Schatten entfernen. */
+.theme-dot { display: grid; place-items: center; }
+.theme-dot span {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  outline: 1px solid color-mix(in srgb, var(--ink) 70%, transparent);
+  outline-offset: 0;
+  background: conic-gradient(#7fc8a9, #f2c94c, #f08a8a, #8ab4f0, #7fc8a9);
+}
+html[data-theme="light"] .theme-dot span { background: #fff; }
+html[data-theme="dark"] .theme-dot span { background: #000; }
+@media (hover: hover) {
+  .theme-dot:hover span { scale: 1.25; }
+}
+.theme-dot span { transition: scale .15s ease; }
 
-/* SCHLICHTE ANSICHT (ø) · html.plain macht alles außer dem Startbereich schwarz auf weiß und blendet alle Bilder aus:
+/* SCHWARZ-WEISS-DESIGNS · Hell (html.plain) und dunkel (html.plain.theme-dark) blenden außer im Startbereich alle Bilder aus:
    das Hintergrundbild, die Bilder auf den Karten und die Holo-Folie. Glas, Schatten und Lichtkanten fallen weg, jede Fläche bekommt
-   stattdessen eine schwarze Linie. Der Startbereich und die Info-Links darüber bleiben, wie sie sind.
-   Die Farben setze ich auf jedes Kind von body statt auf :root. Sonst würde auch der Startbereich hell, weil er die Farben erbt.
+   stattdessen eine Linie in Schriftfarbe. Der Startbereich und die Info-Links darüber bleiben, wie sie sind.
+   Beide Designs teilen sich alle Regeln. Sie unterscheiden sich nur in --p-bg und --p-ink: hell schwarz auf weiß, dunkel weiß auf schwarz.
+   Die Farben setze ich auf jedes Kind von body statt auf :root. Sonst würde auch der Startbereich umgefärbt, weil er die Farben erbt.
    --muted und die anderen Mischfarben rechne ich hier neu aus: Eigene Eigenschaften erben den fertigen Wert, nicht die Formel. */
-html.plain { color-scheme: light; }
-html.plain body { background: #fff; color: #000; }
+html.plain { --p-bg: #fff; --p-ink: #000; color-scheme: light; }
+html.plain.theme-dark { --p-bg: #000; --p-ink: #fff; color-scheme: dark; }
+html.plain body { background: var(--p-bg); color: var(--p-ink); }
 html.plain body::before { display: none; }
 html.plain .hero { background: #000; color: var(--ink); color-scheme: dark; }
 html.plain body > :not(.hero, .corner-links),
 html.plain body:not([data-game]) > .corner-links {
-  --bg: #fff;
-  --ink: #000;
-  --muted: #444;
-  --line: color-mix(in srgb, #000 28%, #fff);
-  --strong-line: #000;
-  --related: color-mix(in srgb, #000 6%, transparent);
-  --same: color-mix(in srgb, #000 12%, transparent);
-  --selected: color-mix(in srgb, #000 20%, transparent);
-  --glass-tint: #fff;
+  --bg: var(--p-bg);
+  --ink: var(--p-ink);
+  --muted: color-mix(in srgb, var(--p-ink) 72%, var(--p-bg));
+  --line: color-mix(in srgb, var(--p-ink) 28%, var(--p-bg));
+  --strong-line: var(--p-ink);
+  --related: color-mix(in srgb, var(--p-ink) 6%, transparent);
+  --same: color-mix(in srgb, var(--p-ink) 12%, transparent);
+  --selected: color-mix(in srgb, var(--p-ink) 20%, transparent);
+  --glass-tint: var(--p-bg);
   --glass-filter: none;
-  --glass-edge: inset 0 0 0 1px #000;
+  --glass-edge: inset 0 0 0 1px var(--p-ink);
   color: var(--ink);
 }
 html.plain :is(body > :not(.hero, .corner-links), body:not([data-game]) > .corner-links),
@@ -1297,7 +1316,7 @@ html.plain :is(body > :not(.hero, .corner-links), body:not([data-game]) > .corne
   background-image: none !important;
 }
 html.plain .holo-foil { display: none; }
-/* Flächen, die vorher Glas oder Bild waren, sind jetzt weiß mit einer schwarzen Linie.
+/* Flächen, die vorher Glas oder Bild waren, haben jetzt die Hintergrundfarbe und eine Linie in Schriftfarbe.
    #numbers steht nicht in derselben Liste: :is() nimmt die Spezifität seines stärksten Eintrags, eine ID würde sonst die ganze Liste
    so stark machen, dass sie spätere Regeln für einzelne Flächen übermalt. */
 html.plain #numbers button,
@@ -1307,7 +1326,7 @@ html.plain :is(.board-wrap, .mudoku .case-layout, .mudoku .solution, .word-ladde
   border: 1px solid var(--ink);
 }
 /* holo-card.js setzt das Kartenbild direkt am Element als background. Dieselbe Kurzschreibweise macht auch die Farbe durchsichtig,
-   deshalb braucht die weiße Fläche hier !important. Sonst schauen in der Übersicht die hinteren Karten durch die vordere. */
+   deshalb braucht die Fläche hier !important. Sonst schauen in der Übersicht die hinteren Karten durch die vordere. */
 html.plain :is(.sov-card, .holo-ready) { background-color: var(--bg) !important; }
 
 /* ÜBERSICHT: VOR UND ZURÜCK · Unter dem Stapel stehen zwei Pfeile und die Nummer der vorderen Karte.

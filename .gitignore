@@ -1,0 +1,4 @@
+.DS_Store
+
+# macOS legt diese Datei an, wenn ein Ordner ein eigenes Symbol bekommt. Ihr Name endet mit einem unsichtbaren Zeichen, deshalb das ?.
+Icon?

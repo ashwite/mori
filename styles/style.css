@@ -1,0 +1,1229 @@
+/* Ich nutze für die ganze Seite die Schrift DM Sans (The DM Sans Project Authors, SIL Open Font License 1.1).
+   Die Datei liegt im Projekt, die Lizenz daneben in assets/fonts/DMSans-OFL.txt. So lädt die Seite nichts von fremden Servern.
+   Weiter unten gestalte ich Kopfzeile, Spiele und Hintergründe. */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('../assets/fonts/DMSans-Variable.ttf') format('truetype');
+}
+/* Nur der Titel „mori“ im Startbereich steht in der Pixelschrift Bitcount Grid Double
+   (The Bitcount Project Authors, Petr van Blokland, SIL Open Font License 1.1). Lizenz: assets/fonts/BitcountGridDouble-OFL.txt. */
+@font-face {
+  font-family: 'Bitcount Grid Double';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/BitcountGridDouble-Variable.ttf') format('truetype');
+}
+
+/* GEMEINSAM · Hier gestalte ich die Spiele und Infoseiten. */
+/* Die ganze Seite ist kleingeschrieben. text-transform ändert nur die Anzeige: Texte, Eingaben und Vorlesetexte bleiben unverändert.
+   Eingabefelder und Knöpfe erben die Schreibweise nicht vom Browser, darum nenne ich sie hier extra. */
+html, :is(input, textarea, select, button), ::placeholder { text-transform: lowercase; }
+
+/* mori ist immer dunkel: schwarzer Hintergrund, helle Schrift. */
+/* Hier lege ich wiederverwendbare Farben fest. var(...) liest später den jeweiligen Wert aus. */
+:root {
+  color-scheme: dark;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --bg: #000;
+  /* Ich nehme ein helles Grau statt reinem Weiß für die Schrift, das wirkt ruhiger. */
+  --ink: #ececec;
+  /* Ich dämpfe Nebensachen wie die Level-Zeile mit einem mittleren Grau. */
+  --muted: color-mix(in srgb, var(--ink) 55%, var(--bg));
+  --line: color-mix(in srgb, var(--ink) 28%, var(--bg));
+  --strong-line: color-mix(in srgb, var(--ink) 65%, var(--bg));
+  --related: color-mix(in srgb, var(--ink) 6%, transparent);
+  /* Gleiche Zahlen bekommen einen hellen, durchsichtigen Schleier, damit das Kartenbild durchscheint. */
+  --same: color-mix(in srgb, var(--ink) 14%, transparent);
+  --selected: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+/* Hier lege ich die Grundgestaltung und den sichtbaren Tastaturfokus fest. */
+* { box-sizing: border-box; }
+/* Ich lege für body die Außenabstände, den Hintergrund und die Vordergrundfarbe fest. */
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  /* Unter allem liegt die schwarze Grundfarbe. Darüber liegt das Hintergrundbild (body::before). */
+  background: var(--bg);
+}
+/* Das Hintergrundbild wechselt jeden Tag: scripts/wallpaper.js setzt --wallpaper auf ein Ghibli-Standbild (siehe docs/quellen.md).
+   Es liegt fest hinter der ganzen Seite. In beiden Modi dämpft es derselbe leichte dunkle Schleier, so sieht das Bild hell und dunkel gleich aus.
+   Das Bild ist gestochen scharf; lesbar bleibt alles durch die Glasflächen davor. */
+body::before {
+  --veil: color-mix(in srgb, #000 30%, transparent);
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    var(--wallpaper, url("../assets/hintergruende/karigurashi006.jpg")) center / cover no-repeat;
+  pointer-events: none;
+}
+/* Ich lege für button die Schrift, die Vordergrundfarbe und den Mauszeiger fest. */
+button { font: inherit; color: inherit; cursor: pointer; background: var(--bg); }
+/* Ich verwende für Buttons und Links meine eigene Rückmeldung statt der browserseitigen Tippmarkierung. */
+button, a { -webkit-tap-highlight-color: transparent; }
+/* Wenn ich mit der Tastatur unterwegs bin, zeigt der Rahmen, welches Element gerade den Fokus hat. */
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Ich gestalte die gemeinsame Kopfzeile mit der Navigation. Sie scrollt mit der Seite. */
+header {
+  position: relative;
+  z-index: 50;
+  width: 100%;
+}
+
+/* Ich lege für .header-top die Positionierungsart, die Anordnung und die Ausrichtung auf der Querachse fest. */
+.header-top {
+  position: relative;
+  display: grid;
+  /* In der Mitte schwebt die Glas-Pille. */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  /* Ich halte die Kopfzeile flach, damit oben mehr Ruhe ist. */
+  height: 56px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+/* Ich setze den Schalter in die rechte Spalte an den Rand. */
+
+/* Ich zeige alle Spiele nebeneinander in einer Glas-Pille. */
+/* Sie schwebt unten rechts am Bildschirmrand und bleibt beim Scrollen stehen. */
+/* env(safe-area-inset-…) hält auf iPhones Abstand zum Home-Balken und zu den runden Ecken. */
+.header-pager {
+  --pill-gap: 16px;
+  position: fixed;
+  right: calc(var(--pill-gap) + env(safe-area-inset-right));
+  bottom: calc(var(--pill-gap) + 18px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 34px;
+  padding-inline: 3px;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 13px;
+  letter-spacing: .01em;
+  /* Wie echtes Glas: kein Weichzeichner, die Mitte bleibt klar. Oben schimmert ein Hauch Licht, unten fast nichts. */
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, #fff 18%, transparent), transparent 60%),
+    color-mix(in srgb, var(--ink) 2%, transparent);
+  /* Glas lässt Farben etwas kräftiger und heller durch. */
+  -webkit-backdrop-filter: saturate(1.4) brightness(1.04);
+  backdrop-filter: saturate(1.4) brightness(1.04);
+  /* Ich baue die dicke, runde Glaskante aus mehreren Schichten, von außen nach innen:
+     1. eine haarfeine Außenlinie, damit man die Form auch auf Weiß sieht,
+     2. ein heller Lichtreflex oben links und ein schwächerer unten rechts,
+     3. ein dunklerer Streifen innen am Rand, so wirkt die Kante gewölbt,
+     4. dahinter ein heller Schimmer, wie Licht, das in der Kante gebrochen wird,
+     5. ein weicher Schatten unter der Pille, als würde sie schweben. */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    inset 1.5px 2px 0 -.5px color-mix(in srgb, #fff 95%, transparent),
+    inset -1.5px -2px 0 -.5px color-mix(in srgb, #fff 55%, transparent),
+    inset 0 0 6px 1px color-mix(in srgb, var(--ink) 10%, transparent),
+    inset 0 0 2px 5px color-mix(in srgb, #fff 12%, transparent),
+    0 16px 32px -12px color-mix(in srgb, #000 45%, transparent),
+    0 2px 5px -1px color-mix(in srgb, #000 18%, transparent);
+  /* Ohne Weichzeichner kann Inhalt hinter der Schrift durchscheinen. Ein weicher Schein in Hintergrundfarbe hält sie lesbar. */
+  text-shadow: 0 0 2px var(--bg), 0 0 8px var(--bg);
+}
+/* Ich zeichne die Glaskante als Ring mit Lichtverlauf: oben links und unten rechts hell, an den Seiten fast unsichtbar. */
+/* mask schneidet die Mitte aus, sodass nur ein 1,5 px breiter Rand stehen bleibt. */
+.header-pager::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, #fff 100%, transparent),
+    color-mix(in srgb, #fff 20%, transparent) 30%,
+    transparent 55%,
+    color-mix(in srgb, #fff 75%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* Die Schriftfarbe ist hell. Schatten aus Schriftfarbe würden als grelles Leuchten erscheinen. */
+/* Deshalb bekommt das Glas hier eigene, viel leisere Kanten: nur ein feiner heller Rand und ein Hauch Licht oben. */
+.header-pager {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, #fff 7%, transparent), color-mix(in srgb, #fff 2%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent),
+    0 10px 30px -8px color-mix(in srgb, #000 80%, transparent);
+}
+.header-pager::before {
+  padding: 1px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, #fff 30%, transparent),
+    transparent 40%,
+    transparent 70%,
+    color-mix(in srgb, #fff 12%, transparent));
+}
+/* Auf schnellen Computern mit Chrome oder Edge biegt glass.js den Rand wie bei echtem Glas. Die Mitte bleibt scharf. */
+html.glass-refract .header-pager {
+  -webkit-backdrop-filter: url(#liquid-glass) saturate(1.4) brightness(1.04);
+  backdrop-filter: url(#liquid-glass) saturate(1.4) brightness(1.04);
+}
+/* Auf langsamen Geräten und bei „Transparenz reduzieren“ zeige ich eine ruhige, feste Pille ohne Glas. */
+html.glass-still .header-pager {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header-pager { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Jedes Spiel ist ein eigener Link, groß genug zum Antippen. Die anderen Spiele sind gedämpft. */
+.pager-link {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  /* Alle Spiele stehen in voller, heller Schriftfarbe. Die anderen Spiele sind nur dünner. */
+  color: var(--ink);
+  font-weight: 300;
+  text-decoration: none;
+  transition: color .15s;
+}
+/* Das aktuelle Spiel hebe ich nur durch dickere Schrift in voller Schriftfarbe hervor, ohne eigenen Hintergrund. */
+.pager-link[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Wenn ich mit der Maus über Pfeile oder Schalter fahre, werden sie dunkel. */
+@media (hover: hover) {
+  .pager-link:hover { color: var(--ink); }
+}
+
+/* Ich setze den Hauptinhalt mittig in die Seite, mit wenig Abstand zur Kopfzeile. */
+main {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 12px 30px 32px;
+}
+/* Ich lege für h1, h2, h3, h4, h5, h6 die Schriftfamilie fest. */
+h1, h2, h3, h4, h5, h6 { font-family: var(--font); }
+/* Ich lege für h1 die Außenabstände, die Schriftgröße und die Zeilenhöhe fest. */
+h1 { margin: 12px 0 4px; font-size: 22px; line-height: 1.35; font-weight: 400; }
+/* Ich blende Meldungen optisch aus und halte sie für Screenreader erreichbar. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ich passe die Abstände für kleine Bildschirme an. */
+@media (max-width: 700px) {
+  /* Auf kleinen Bildschirmen lege ich für html die Schriftgröße fest. */
+  html { font-size: 15px; }
+  /* Auf kleinen Bildschirmen lege ich für .header-top die Höhe und die Innenabstände fest. */
+  .header-top { height: 52px; padding: 0 20px; }
+  /* Auf kleinen Bildschirmen rücke ich die drei Bereiche der Kopfzeile enger zusammen. */
+  .header-top { gap: 6px; }
+  .header-pager { --pill-gap: 12px; font-size: 13px; }
+  .pager-link { padding-inline: 9px; }
+  /* Auf kleinen Bildschirmen lege ich für main die maximale Breite, die Abstände zwischen den Elementen und die Innenabstände fest. */
+  main { max-width: 510px; gap: 25px; padding: 12px 20px 24px; }
+  /* Auf kleinen Bildschirmen lege ich für h1 die Schriftgröße und die Außenabstände fest. */
+  h1 { font-size: 19px; margin: 8px 0 0; }
+}
+
+/* SEITENWECHSEL · Beim Blättern zwischen meinen Seiten blende ich weich über, statt hart zu springen. */
+/* Ich schalte die View Transitions für Seitenwechsel ein. Browser, die das nicht kennen, wechseln wie bisher ohne Übergang. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+/* Ich gebe dem Inhalt einen eigenen Namen. So kann ich ihn getrennt von Kopfzeile und Hintergrund bewegen. */
+main { view-transition-name: page-content; }
+/* Die Glas-Pille und die Fortschrittslinie bleiben an ihrem Platz und blenden nur ihren Inhalt weich über. */
+.header-pager { view-transition-name: page-pager; }
+.level-progress { view-transition-name: page-progress; }
+/* Der alte Inhalt verschwindet schnell, der neue kommt etwas langsamer und gleitet dabei ein kleines Stück nach oben. */
+::view-transition-old(page-content) { animation: page-leave .16s ease-in both; }
+::view-transition-new(page-content) { animation: page-enter .32s cubic-bezier(.2, .7, .2, 1) .06s both; }
+/* Ich lasse alle Teile des Übergangs gleich lang laufen, damit nichts nachhängt. */
+::view-transition-group(*) { animation-duration: .32s; }
+@keyframes page-leave {
+  to { opacity: 0; }
+}
+@keyframes page-enter {
+  from { opacity: 0; translate: 0 8px; }
+}
+
+/* Ich unterstreiche die aktive Sprache. */
+.languages { display: flex; gap: 20px; }
+/* Ich lege für .languages button die Innenabstände und den Rahmen fest. */
+.languages button { padding: 8px 0; border: 0; background: transparent; }
+/* Ich lege für .languages button[aria-pressed="true"] die Textmarkierung und den Abstand der Unterstreichung fest. */
+.languages button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 5px; }
+
+/* Ich teile das Fenster in Kopfzeile und Hauptinhalt. Der Inhalt beginnt direkt unter der Kopfzeile, der freie Platz bleibt darunter. */
+body {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(min-content, 1fr);
+}
+/* Ich verwende die folgenden Regeln bis 700 Pixel Fensterbreite. */
+@media (max-width: 700px) {
+  /* Auf kleinen Bildschirmen lege ich für body:not(.mudoku) > main:not(.legal-page) die senkrechten Innenabstände fest. */
+  body:not(.mudoku) > main:not(.legal-page) { padding-block: 8px 18px; }
+}
+/* In den Rätseln steht das Spiel senkrecht mittig im freien Platz unter der Kopfzeile. */
+/* Ist das Spiel höher als der Bildschirm, beginnt es einfach oben und man scrollt wie gewohnt. */
+body[data-game] { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+body[data-game] > main { align-self: center; }
+/* Ich lege für body > header die eigene Ausrichtung fest. */
+body > header { align-self: start; }
+/* Die Info-Links stehen klein und ohne Pille ganz oben rechts auf der Seite und scrollen mit ihr weg.
+   position: absolute richtet sich am Seitenanfang aus, weil kein Elternelement positioniert ist. */
+.corner-links {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  right: calc(32px + env(safe-area-inset-right));
+  z-index: 60;
+  white-space: nowrap;
+  text-shadow: 0 0 2px #000, 0 0 6px #000;
+  display: flex;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: .02em;
+}
+.corner-links a {
+  padding-block: 2px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color .15s;
+}
+/* Die Info-Seite, auf der ich gerade bin, steht in voller Schriftfarbe. */
+.corner-links a[aria-current="page"] { color: var(--ink); }
+@media (hover: hover) {
+  .corner-links a:hover { color: var(--ink); }
+}
+
+/* Ich lege für .legal-page a die Vordergrundfarbe und den Abstand der Unterstreichung fest. */
+.legal-page a { color: inherit; text-underline-offset: 4px; }
+
+/* DATENSCHUTZ UND IMPRESSUM · Ich begrenze die Lesebreite der Infoseiten und lasse ihre Inhalte den verfügbaren Platz ausfüllen. */
+.legal-page { align-items: stretch; max-width: 640px; }
+
+/* Ich blende auf Hilfe-, Impressum- und Datenschutzseite den englischen Abschnitt bei Deutsch aus und den deutschen Abschnitt bei Englisch. */
+html:lang(de) .help-en,
+html:lang(en) .help-de { display: none; }
+
+/* SUDOKU · Hier gestalte ich das Zahlenraster und die Eingabe. */
+
+.game { width: 100%; max-width: 470px; }
+/* Das Gitter hat keinen äußeren Rahmen. Die Glasfläche mit ihrem Schatten zeigt den Rand. */
+.board-wrap { position: relative; overflow: hidden; border-radius: 9px; }
+/* Hinter den Feldern liegt die Holo-Folie aus holo-card.js. Sie fängt keine Klicks ab. */
+.holo-foil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Die Felder liegen über der Folie. */
+.holo-ready #board { position: relative; }
+.holo-ready { will-change: transform; }
+/* Ich verteile die Feld-Buttons auf neun gleich breite Spalten. Daraus entstehen bei 81 Feldern neun Zeilen. */
+#board { display: grid; grid-template-columns: repeat(9, 1fr); }
+/* Ich lege für .cell das Seitenverhältnis, die Innenabstände und den Rahmen fest. */
+.cell {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  font-size: 22px;
+  /* Selbst eingetragene Zahlen stehen in dünner Schrift. */
+  font-weight: 300;
+}
+/* Vorgegebene Zahlen sind eine Stufe kräftiger, damit man sie von den eigenen unterscheiden kann. */
+.cell.given { font-weight: 400; }
+/* Ich lege für .cell.incorrect die Textmarkierung und den Abstand der Unterstreichung fest. */
+.cell.incorrect { text-decoration: underline wavy; text-underline-offset: 3px; }
+/* Ich mache die Linie nach jeder dritten Spalte dicker. Am äußeren Rand übernimmt der Rahmen die Linie. */
+.cell:nth-child(3n) { border-right: 2px solid var(--strong-line); }
+/* Ich lege für .cell:nth-child(9n) die rechte Trennlinie fest. */
+.cell:nth-child(9n) { border-right: 0; }
+/* Die Felder 19 bis 27 und 46 bis 54 beenden den ersten und zweiten Blockstreifen. Dort ziehe ich unten eine dickere Linie. */
+.cell:nth-child(n+19):nth-child(-n+27),
+.cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--strong-line); }
+/* Ich lege für .cell:nth-child(n+73) die untere Trennlinie fest. */
+.cell:nth-child(n+73) { border-bottom: 0; }
+/* Mit den Klassen aus app.js hebe ich verwandte Felder, gleiche Zahlen und die Auswahl unterschiedlich hervor. */
+.cell.related { background: var(--related); }
+/* Ich lege für .cell.same den Hintergrund fest. */
+.cell.same { background: var(--same); }
+/* Eine falsche Zahl schüttelt sich kurz hin und her und blendet dann aus. app.js entfernt sie danach. */
+.wrong-digit {
+  display: inline-block;
+  animation: wrong-shake .42s ease-in-out, wrong-fade .25s ease-in .45s forwards;
+}
+@keyframes wrong-shake {
+  0%, 100% { translate: 0; }
+  20% { translate: -5px; }
+  40% { translate: 5px; }
+  60% { translate: -3px; }
+  80% { translate: 3px; }
+}
+@keyframes wrong-fade {
+  to { opacity: 0; }
+}
+/* Wer „Bewegung reduzieren“ eingeschaltet hat, sieht die Zahl nur ausblenden, ohne Schütteln. */
+@media (prefers-reduced-motion: reduce) {
+  .wrong-digit { animation: wrong-fade .25s ease-in .45s forwards; }
+}
+/* Ich lege für .cell.selected den Hintergrund fest. */
+.cell.selected { background: var(--selected); }
+/* Ich lege für #numbers die Anordnung, die Rasterspalten und die Abstände zwischen den Elementen fest. */
+#numbers { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; }
+/* Ich lege für #numbers button die Höhe, den Rahmen und die Rundung fest. */
+#numbers button { height: 48px; border: 1px solid var(--line); border-radius: 7px; }
+/* Ich lege für #numbers button die seitlichen Innenabstände und die Schriftgröße fest. */
+#numbers button { padding-inline: 0; font-size: 20px; font-weight: 300; }
+/* Beim Drüberfahren zeige ich um eine Zahlentaste eine feine Linie. */
+#numbers button:hover { outline: 1px solid var(--ink); outline-offset: -1px; }
+
+/* Die Zahlentasten liegen auf der Karte unter dem Gitter. Sie stehen über der Holo-Folie, damit man sie anklicken kann. */
+.number-row { position: relative; margin-top: 12px; }
+
+/* Auf kleinen Bildschirmen verwende ich kleinere Zahlen und Tastenabstände. */
+@media (max-width: 700px) {
+  /* Auf kleinen Bildschirmen lege ich für .cell die Schriftgröße fest. */
+  .cell { font-size: 18px; }
+  /* Auf kleinen Bildschirmen lege ich für #numbers die Abstände zwischen den Elementen fest. */
+  #numbers { gap: 5px; }
+  /* Auf kleinen Bildschirmen lege ich für #numbers button die Höhe fest. */
+  #numbers button { height: 44px; }
+  /* Auf kleinen Bildschirmen lege ich für #numbers button die Schriftgröße fest. */
+  #numbers button { font-size: 17px; }
+}
+
+/* Ich gebe beim Drücken der Zahlentasten eine kurze visuelle Rückmeldung. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Ich lege für #numbers button die weiche Änderung zwischen Zuständen fest. */
+  #numbers button { transition: transform .18s ease; }
+  /* Ich lege für #numbers button:active die grafische Verschiebung oder Skalierung fest. */
+  #numbers button:active { transform: scale(.92); }
+}
+
+/* MUDOKU · Hier gestalte ich Fallakte, Flurplan und Fehleranzeige. */
+
+/* Ich stelle Fallakte und Flurplan untereinander in voller Breite dar. */
+.mudoku .case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  align-items: start;
+}
+
+/* Ich rahme Fallakte, Flurplan und Auflösung mit denselben Theme-Farben ein. */
+.mudoku .panel { border: 1px solid var(--line); border-radius: 9px; padding: 16px; }
+/* Ich lege für .mudoku .panel h2 die Außenabstände, die Schriftgröße und das Schriftgewicht fest. */
+.mudoku .panel h2 { margin: 0; font-size: 18px; font-weight: 500; }
+/* Ich lege für .mudoku .panel p die senkrechten Außenabstände fest. */
+.mudoku .panel p { margin-block: 2px; }
+/* Ich rücke die nummerierten Hinweise ein, damit ihre Nummern und der Text Platz haben. */
+.mudoku .panel ol { padding-left: 1.35rem; }
+/* Ich lege für .mudoku .panel li + li den oberen Abstand fest. */
+.mudoku .panel li + li { margin-top: 8px; }
+/* Ich lege für .mudoku .panel label die Anordnung und den unteren Abstand fest. */
+.mudoku .panel label { display: block; margin-bottom: 4px; }
+
+/* Ich zeige in jedem Raumquadrat den Buchstaben und die gewählte Person. Ich lasse das Auswahlfeld das ganze Quadrat bedecken. */
+.mudoku #rooms {
+  display: grid;
+  width: min(92%, 218px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 8px);
+  padding: 4px;
+  margin: 8px -4px 12px;
+  list-style: none;
+}
+/* Ich lege für .mudoku #rooms > li die Positionierungsart, die Anordnung und die Stapelrichtung fest. */
+.mudoku #rooms > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1;
+  margin: 0;
+  min-width: 0;
+  padding: clamp(4px, 1vw, 8px);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  /* Die Raumquadrate liegen auf dem Glas der Fallakte und sind selbst durchsichtig. */
+  background: transparent;
+}
+/* Ich lege für .mudoku #rooms label, .mudoku .room-person den Umbruch langer Wörter fest. */
+.mudoku #rooms label, .mudoku .room-person { overflow-wrap: anywhere; }
+/* Ich lege für .mudoku .room-person die Schriftgröße und die Zeilenhöhe fest. */
+.mudoku .room-person { font-size: .875rem; line-height: 1.1; }
+/* Ich lege für .mudoku #rooms select die Positionierungsart, die Abstände zu den Rändern und die Breite fest. */
+.mudoku #rooms select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Ich lege für .mudoku #rooms > li:has(select:focus-visible) die Fokusmarkierung und den Abstand der Fokusmarkierung fest. */
+.mudoku #rooms > li:has(select:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Ich lege für .mudoku #rooms > li:has(select.incorrect) die Rahmenfarbe fest. */
+.mudoku #rooms > li:has(select.incorrect) { border-color: var(--ink); }
+/* Ich lege für .mudoku #rooms > li:has(select.incorrect) .room-person die Textmarkierung fest. */
+.mudoku #rooms > li:has(select.incorrect) .room-person { text-decoration: underline wavy; }
+
+/* Ich gestalte die Auswahllisten und Aktionsbuttons für die Raumzuordnung. */
+.mudoku .panel select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+/* Ich lasse die Auswahllisten die ganze Breite ihrer Felder ausfüllen. */
+.mudoku .panel select { width: 100%; }
+/* Ich zeige beim Tastaturfokus einen sichtbaren Rahmen mit Abstand zur Auswahlliste. */
+.mudoku .panel select:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Ich ordne Fehleranzeige, Prüfen und Zurücksetzen in einer gemeinsamen Aktionsleiste an. */
+.mudoku .actions { display: flex; align-items: center; gap: 4px; margin-top: 14px; }
+/* Ich schiebe die Fehlerzahl nach links und lasse den verbleibenden Platz zwischen ihr und den Aktionsknöpfen. */
+.mudoku .actions #field-errors { margin: 0 auto 0 0; }
+/* Ich gebe den Aktionsknöpfen eine mindestens 44 Pixel hohe Tippfläche und zentriere die Symbole darin. */
+.mudoku .actions button {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+}
+/* Ich zeige beim Überfahren eines Aktionsknopfs eine dezente Hintergrundfläche. */
+.mudoku .actions button:hover { background: var(--related); }
+/* Ich hebe die Rückmeldung mit etwas kräftigerer Schrift hervor und nehme den unteren Absatzabstand weg. */
+.mudoku #feedback { margin-bottom: 0; font-weight: 500; }
+/* Ich entferne die Außenabstände, solange die Rückmeldung leer ist. */
+.mudoku #feedback:empty { margin: 0; }
+/* Ich zeige die Auflösung über die volle Breite und verwende dafür die kräftigere Rahmenfarbe. */
+.mudoku .solution { width: 100%; border-color: var(--strong-line); }
+
+/* Ich trenne die zusätzliche Frage zur falschen Aussage durch Abstand vom vorigen Feld. */
+.mudoku #lie-field { margin-top: 12px; }
+/* Ich markiere falsche Auswahlen direkt im Feld mit einer welligen Linie. */
+.mudoku .panel select.incorrect { border-color: var(--ink); text-decoration: underline wavy; text-underline-offset: 3px; }
+
+/* Ich verwende die folgenden Regeln bis 700 Pixel Fensterbreite. */
+@media (max-width: 700px) {
+  /* Auf kleinen Bildschirmen lege ich für .mudoku main die Abstände zwischen den Elementen und den unteren Innenabstand fest. */
+  .mudoku main { gap: 16px; padding-block-end: 18px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku .case-layout die Abstände zwischen den Elementen fest. */
+  .mudoku .case-layout { gap: 10px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku .panel die Innenabstände fest. */
+  .mudoku .panel { padding: 12px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku .panel p die senkrechten Außenabstände fest. */
+  .mudoku .panel p { margin-block: 1px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku #clues die senkrechten Außenabstände fest. */
+  .mudoku #clues { margin-block: 8px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku .panel li + li den oberen Abstand fest. */
+  .mudoku .panel li + li { margin-top: 5px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku #rooms > li die Außenabstände und die Innenabstände fest. */
+  .mudoku #rooms > li { margin: 0; padding: 4px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku #rooms die Breite und die senkrechten Außenabstände fest. */
+  .mudoku #rooms { width: min(92%, 196px); margin-block: 6px 8px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku #lie-field, .mudoku .actions den oberen Abstand fest. */
+  .mudoku #lie-field, .mudoku .actions { margin-top: 8px; }
+  /* Auf kleinen Bildschirmen lege ich für .mudoku .panel select die seitlichen Innenabstände fest. */
+  .mudoku .panel select { padding-inline: 8px; }
+}
+
+/* WODOKU · Hier zeige ich den Weg vom Startwort zum Zielwort als Liste. */
+.word-ladder .ladder-game {
+  width: 100%;
+  max-width: 470px;
+}
+
+/* Ich lege für .word-ladder .ladder-game label die Anordnung und den unteren Abstand fest. */
+.word-ladder .ladder-game label { display: block; margin-bottom: 4px; }
+/* Ich lege für .word-ladder .ladder-entry input die Breite, die Mindesthöhe und die Innenabstände fest. */
+.word-ladder .ladder-entry input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+/* Ich lege für .word-ladder .ladder-entry input[aria-invalid="true"] die Textmarkierung fest. */
+.word-ladder .ladder-entry input[aria-invalid="true"] { text-decoration: underline wavy; }
+/* Ich lege für .word-ladder .ladder-words die Anordnung, die Rasterspalten und die Ausrichtung auf der Querachse fest. */
+.word-ladder .ladder-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+/* Startwort steht links, Zielwort rechts. */
+.word-ladder .ladder-words > :first-child { grid-area: 1 / 1; }
+/* Ich lege für .word-ladder .ladder-words > :last-child die Rasterposition und die Textausrichtung fest. */
+.word-ladder .ladder-words > :last-child { grid-area: 1 / 2; text-align: end; }
+/* Ich lege für .word-ladder .ladder-words dd die Außenabstände und die Schrift fest. */
+.word-ladder .ladder-words dd { margin: 0; font: 400 1.75rem/1.15 var(--font); letter-spacing: .08em; }
+/* Ich setze den Innenabstand der Liste mit dem bisher gespielten Wortweg. */
+.word-ladder #ladder-path { padding-inline-start: 1.5rem; letter-spacing: .08em; }
+/* Ich lege für .word-ladder .ladder-entry die Anordnung, die Rasterspalten und die Ausrichtung auf der Querachse fest. */
+.word-ladder .ladder-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+/* Ich lege für .word-ladder .ladder-entry:has(input:focus-visible) die Fokusmarkierung und den Abstand der Fokusmarkierung fest. */
+.word-ladder .ladder-entry:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Ich lege für .word-ladder .ladder-entry:has(input[aria-invalid="true"]) die Rahmenfarbe fest. */
+.word-ladder .ladder-entry:has(input[aria-invalid="true"]) { border-color: var(--ink); }
+/* Ich lege für .word-ladder .ladder-entry button die Anordnung, die Ausrichtung der Inhalte und die Breite fest. */
+.word-ladder .ladder-entry button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
+/* Ich platziere den Prüfen-Knopf am dafür vorgesehenen Rand der Eingabe. */
+.word-ladder #ladder-submit { justify-items: end; padding-inline-end: 6px; }
+/* Ich platziere den Reset-Knopf am dafür vorgesehenen Rand der Eingabe. */
+.word-ladder #ladder-reset { justify-items: start; padding-inline-start: 6px; }
+/* Ich lege für .word-ladder .ladder-entry button:disabled die Deckkraft und den Mauszeiger fest. */
+.word-ladder .ladder-entry button:disabled { opacity: .55; cursor: default; }
+
+/* GLAS IN DEN SPIELEN · Zahlentasten, Fallakten und Worteingabe bekommen dieselbe Glas-Optik wie die Spiele-Pille. */
+/* Anders als die Pille sind sie leicht milchig, damit das Bild nicht hinter Zahlen und Text stört. */
+:is(#numbers button, .word-ladder .ladder-entry) {
+  /* Oben fällt Licht ins Glas, darunter ist es fast klar. */
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, #fff 40%, transparent), transparent 70%),
+    color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  /* Heller Lichtrand oben, leichte Schattenkante unten, weicher Schatten darunter. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 85%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #000 5%, transparent),
+    0 12px 26px -12px color-mix(in srgb, #000 45%, transparent),
+    0 1px 3px color-mix(in srgb, #000 14%, transparent);
+}
+/* Die kleinen Flächen bekommen einen feinen, gläsernen Rand. */
+:is(#numbers button, .word-ladder .ladder-entry) {
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+/* Ich nehme wie bei der Pille nur einen Hauch Licht und einen tiefen Schatten. */
+:is(#numbers button, .word-ladder .ladder-entry) {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, #fff 6%, transparent), color-mix(in srgb, #fff 2%, transparent)),
+    color-mix(in srgb, var(--bg) 50%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    0 12px 30px -12px color-mix(in srgb, #000 80%, transparent);
+}
+:is(#numbers button, .word-ladder .ladder-entry) {
+  border-color: color-mix(in srgb, #fff 14%, transparent);
+}
+/* Das Sudoku-Gitter bekommt keinen Schatten und keinen Lichtschein. Es bleibt nur der Weichzeichner, damit das Bild nicht hinter den Zahlen stört. */
+.board-wrap {
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* Auf langsamen Geräten und bei „Transparenz reduzieren“ sind die Flächen wieder fest und ohne Weichzeichner. */
+html.glass-still :is(.board-wrap, #numbers button, .word-ladder .ladder-entry) {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is(.board-wrap, #numbers button, .word-ladder .ladder-entry) {
+    background: var(--bg) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* LEVEL-ANZEIGE · Ich zeige unter der Kopfzeile nur eine kleine, gedämpfte Zeile mit Level, XP und Rang. */
+.level-line {
+  max-width: 650px;
+  margin: 0 auto;
+  padding-inline: 30px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  /* Ich setze die Buchstaben etwas weiter auseinander, das wirkt bei kleiner Schrift ruhiger. */
+  letter-spacing: .12em;
+  text-align: center;
+  /* Ich gebe allen Ziffern dieselbe Breite, damit die Zeile beim Hochzählen nicht wackelt. */
+  font-variant-numeric: tabular-nums;
+}
+/* Ich lege für .level-line p die Außenabstände fest. */
+.level-line p { margin: 0; }
+/* Ich lasse links und rechts neben den Trennpunkten etwas Luft. */
+.level-dot { margin-inline: .3em; }
+@media (max-width: 700px) {
+  /* Auf kleinen Bildschirmen rücke ich die Zeile wie den Inhalt näher an den Rand. */
+  .level-line { padding-inline: 20px; }
+  .corner-links { right: calc(20px + env(safe-area-inset-right)); }
+}
+
+/* Ich zeige den Fortschritt bis zum nächsten Level als 2 px feine Linie ganz oben am Bildschirmrand. */
+.level-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: block;
+  width: 100%;
+  height: 2px;
+  border: 0;
+  /* Ich schalte die eingebaute Browser-Gestaltung aus, damit ich Farbe und Höhe selbst bestimmen kann. */
+  appearance: none;
+  background: transparent;
+  color: var(--ink);
+}
+/* Ich lasse den leeren Teil der Linie durchsichtig und färbe nur den gefüllten Teil. */
+.level-progress::-webkit-progress-bar { background: transparent; }
+.level-progress::-webkit-progress-value { background: currentColor; }
+.level-progress::-moz-progress-bar { background: currentColor; }
+
+/* Ich lege den kurzen Glückwunsch über die Spielseite und lasse Eingaben darunter durch. */
+.character-celebration {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  max-width: 100%;
+  margin: auto;
+  padding: 16px;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+/* Ich lege für .character-celebration:not([hidden]) die Anordnung fest. */
+.character-celebration:not([hidden]) { display: grid; }
+/* Ich lege für .character-celebration p die maximale Breite, die Außenabstände und die Vordergrundfarbe fest. */
+.character-celebration p {
+  max-width: min(85vw, 32rem);
+  margin: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(24px, 5vw, 36px);
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 4px var(--bg), 0 2px 6px var(--bg);
+}
+/* Ich aktiviere die folgenden Übergänge nur, wenn reduzierte Bewegung ausgeschaltet ist. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Ich lege für .character-celebration:not([hidden]) den Animationsablauf fest. */
+  .character-celebration:not([hidden]) { animation: character-arrive 2s both; }
+  /* Ich lege die Zwischenzustände für die Animation character-arrive fest. */
+  @keyframes character-arrive {
+    /* Ich lege den Zwischenzustand der Animation bei 0% fest. */
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(.97);
+      animation-timing-function: ease-out;
+    }
+    /* Ich lege den Zwischenzustand der Animation bei 18% fest. */
+    18% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation-timing-function: ease-in-out;
+    }
+    /* Ich lege den Zwischenzustand der Animation bei 48% fest. */
+    48% {
+      transform: translateY(-6px);
+      animation-timing-function: ease-in-out;
+    }
+    /* Ich lege den Zwischenzustand der Animation bei 76% fest. */
+    76% {
+      opacity: 1;
+      transform: translateY(0);
+      animation-timing-function: ease-in;
+    }
+    /* Ich lege den Zwischenzustand der Animation bei 100% fest. */
+    100% {
+      opacity: 0;
+      transform: translateY(6px) scale(.99);
+    }
+  }
+}
+
+/* Ich stelle die Schrift auf kleinen Bildschirmen kompakter dar und lasse iOS-Eingabefelder mindestens 16 px groß. */
+@media (max-width: 700px) {
+  /* Auf kleinen Bildschirmen lege ich für .mudoku .panel h2 die Schriftgröße fest. */
+  .mudoku .panel h2 { font-size: 17px; }
+  /* Auf kleinen Bildschirmen lege ich für .word-ladder .ladder-words dd die Schriftgröße fest. */
+  .word-ladder .ladder-words dd { font-size: 1.65rem; }
+  /* Auf kleinen Bildschirmen lege ich für .character-celebration p die Schriftgröße fest. */
+  .character-celebration p { font-size: clamp(22px, 4.5vw, 32px); }
+  /* Auf kleinen Bildschirmen lege ich für .word-ladder .ladder-entry input, .mudoku .panel select die Schriftgröße fest. */
+  .word-ladder .ladder-entry input, .mudoku .panel select { font-size: 16px; }
+}
+/* IMPRESSUM */
+/* Ich bemesse Kopfzeile und Inhalt im Impressum nach ihrer tatsächlichen Höhe. */
+body[data-page="impressum"] {
+  min-height: 0;
+  grid-template-rows: auto auto auto;
+}
+
+/* Ich verringere im Impressum die Abstände über und unter dem Inhalt. */
+body[data-page="impressum"] > .legal-page {
+  padding-block: 8px 12px;
+}
+
+
+/* KARTENSTAPEL · CardSwap nach Bencho (scripts/card-swap.js). Ein Stapel in die Tiefe, den Platz jeder Karte bekommt sie als --t.
+   Eine Karte ist eine Platte mit einem Inhalt, dessen Ecke zur Kartenecke passt, und einem Namensschild.
+   Keine Schatten: Die Tiefe zeigt der Stapel selbst und eine haarfeine Kante.
+   Bencho nennt die Farben --fill-slab (Platte) und --fill-on (Schrift darauf). Hier sind das unsere --bg und --ink. */
+.csw {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.csw-stage {
+  position: absolute;
+  left: 30px;
+  bottom: 24px;
+  /* Flach, damit die Zeichenreihenfolge der z-index ist: Eine Karte, die nach hinten geht, liegt sofort hinten.
+     Der Fluchtpunkt ist die Mitte des Blocks. */
+  perspective: 1000px;
+  perspective-origin: 150px 95px;
+}
+/* Eine Karte ist ein Inhalt ohne Rahmen. Inhalt und Karte haben dieselbe Ecke von 20 px. */
+.csw-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  /* Die Karte hat keinen Rahmen. Das Bild reicht bis an die Kante. */
+  color: var(--ink);
+  transform: var(--t);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+/* Die vordere Karte öffnet beim Antippen ihr Rätsel, deshalb zeigt sie die Hand zum Klicken. Wegziehen geht weiterhin. */
+.csw-card[data-front] { cursor: pointer; touch-action: none; }
+.csw-card[data-front]:active { cursor: grabbing; }
+/* Das Namensschild unten links. In der Übersicht ist es nur auf der vorderen Karte ein Knopf, der das Rätsel öffnet. */
+.csw-tag {
+  padding: 6px 12px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+  font: 500 13px var(--font);
+  pointer-events: none;
+}
+.csw-tag span { font-weight: 300; color: var(--muted); }
+.csw-card[data-front] .csw-tag { pointer-events: auto; cursor: pointer; }
+@media (hover: hover) { .csw-card[data-front] .csw-tag:hover { background: var(--related); } }
+
+/* RÄTSEL-ÜBERSICHT · Der Stapel liegt mittig über dem Spiel (Sudoku, Mudoku, Wodoku). Die Kopfzeile mit der Spiele-Pille (z-index 50) bleibt darüber, damit „Sudoku“ die Übersicht wieder schließt. */
+.puzzle-overview {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+}
+.puzzle-overview[hidden] { display: none; }
+/* Die Übersicht hat keinen eigenen Hintergrund, dahinter liegt das Seitenbild. Das Rätsel selbst blende ich solange aus, damit nur der Kartenstapel zu sehen ist. */
+body:has(.puzzle-overview:not([hidden])) main { visibility: hidden; }
+/* Auf der Karte liegt ein kleines Sudoku-Raster. Die Ecken passen zur Karte (20 px). */
+.sov-card { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; }
+/* Auf jeder Karte liegt die Holo-Folie aus holo-card.js ganz hinten. Der Inhalt liegt darüber. */
+.sov-card > :not(.holo-foil, .csw-tag) { position: relative; }
+/* Mudoku: Titel und Einleitung des Falls. Die Einleitung kürze ich nach sieben Zeilen ab. */
+.sov-case { padding: 18px 16px; display: grid; gap: 8px; align-content: start; }
+.sov-case strong { font-size: 15px; font-weight: 500; line-height: 1.25; }
+.sov-case p { margin: 0; font-size: 11px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
+/* Wodoku: Start- und Zielwort groß untereinander. */
+.sov-ladder { display: grid; justify-items: center; align-content: center; gap: 6px; height: calc(100% - 56px); font-size: 26px; letter-spacing: .08em; }
+.sov-ladder span:nth-child(2) { font-size: 16px; color: var(--muted); }
+.sov-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  margin: 12px;
+  aspect-ratio: 1;
+  font-size: 10px;
+  font-weight: 300;
+  /* Das kleine Raster bekommt einen Rahmen in der Farbe der Blocklinien, damit es auf der Karte wie ein eigenes Sudoku wirkt. */
+  border: 1.5px solid var(--strong-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sov-board span {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.sov-board span.given { font-weight: 500; }
+.sov-board span:nth-child(3n) { border-right-color: var(--strong-line); }
+.sov-board span:nth-child(9n) { border-right: 0; }
+.sov-board span:nth-child(n+19):nth-child(-n+27),
+.sov-board span:nth-child(n+46):nth-child(-n+54) { border-bottom-color: var(--strong-line); }
+.sov-board span:nth-child(n+73) { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .csw-card { transition: none; } }
+
+/* LIQUID GLASS · Alle Flächen sehen aus wie die Spiele-Pille: klares Glas mit hellen Lichtkanten, einer feinen Randlinie und einem weichen Schatten.
+   Das Glas ist fast klar und etwas abgedunkelt, die Schrift darauf hell.
+   Die Werte stehen einmal als Variablen oben, so ändere ich alle Flächen an einer Stelle. */
+:root {
+  --glass-tint: color-mix(in srgb, #fff 6%, transparent);
+  --glass-filter: blur(10px) saturate(1.6) brightness(.75);
+  --glass-edge:
+    inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent),
+    inset 1px 1.5px 0 -.5px color-mix(in srgb, #fff 35%, transparent),
+    inset -1px -1.5px 0 -.5px color-mix(in srgb, #fff 15%, transparent),
+    0 10px 30px -8px color-mix(in srgb, #000 80%, transparent);
+}
+/* Alle Glasflächen: Zahlentasten, Fallakten, Worteingabe, Textflächen, Hinweis und die Infoseiten. */
+:is(#numbers button, .legal-page) {
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, #fff 14%, transparent), transparent 60%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-color: transparent;
+  box-shadow: var(--glass-edge);
+}
+/* Kurze Zeilen bekommen eine runde Pille, längere Inhalte eine Karte mit runden Ecken. */
+/* Die graue Schrift wäre auf dem hellen Glas zu blass, deshalb steht sie in voller Schriftfarbe. */
+.level-line p { color: var(--ink); }
+
+.legal-page { padding: 24px 28px; border-radius: 20px; }
+
+/* RÄTSELKARTEN · Der Mudoku-Fall, die Mudoku-Auflösung und das Wodoku-Rätsel sind Karten wie das Sudoku-Brett:
+   eine schwarze Fläche mit der Holo-Folie aus holo-card.js.
+   Die Folie neigt die Karte zur Maus und lässt einen Glanz darüberlaufen. */
+.mudoku .case-layout,
+.mudoku .solution,
+.word-ladder .ladder-game {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.word-ladder .ladder-game { padding: 20px; }
+/* Bei Mudoku liegen Fallakte und Flurplan zusammen auf einer Karte. Die beiden Teile sind selbst keine Flächen mehr, nur eine feine Linie trennt sie. */
+.mudoku .case-layout { gap: 0; }
+.mudoku .case-layout > .panel { border: 0; border-radius: 0; background: transparent; }
+.mudoku .case-layout > .panel + .panel { border-top: 1px solid var(--line); }
+/* Die Folie liegt ganz hinten in der Karte, der Inhalt darüber. */
+.holo-ready > :not(.holo-foil) { position: relative; }
+/* Die Bilder auf den Karten sind nur leicht verschleiert. Damit Zahlen und Text auf hellen und dunklen Bildstellen lesbar bleiben,
+   bekommt die Schrift einen weichen Rand in Hintergrundfarbe: weiß um schwarze Schrift, schwarz um weiße Schrift. */
+.holo-ready {
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 4px var(--bg),
+    0 0 8px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+/* Auf Mudoku und Wodoku steht viel kleiner Text. Dort ist der Rand dichter, sonst verschwimmen die Buchstaben mit dem Bild. */
+.mudoku .holo-ready,
+.word-ladder .holo-ready {
+  text-shadow:
+    0 0 1px var(--bg),
+    0 0 2px var(--bg),
+    0 0 3px var(--bg),
+    0 0 6px var(--bg),
+    0 0 12px color-mix(in srgb, var(--bg) 80%, transparent);
+}
+
+/* KARTENFUSS · Spielkarte und Übersichtskarte sehen gleich aus: oben das Rätsel, darunter Name und Nummer. */
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+/* In der Übersicht liegt die Fußzeile fest am unteren Kartenrand. Klicks gehen durch sie hindurch auf die Karte, nur das Schild der vorderen Karte ist klickbar. */
+.sov-card > .card-foot { position: absolute; left: 11px; right: 11px; bottom: 11px; pointer-events: none; }
+/* Im Spiel ist das Schild nie klickbar. */
+span.csw-tag { pointer-events: none; }
+
+/* SPIELKARTEN · Das Rätsel im Spiel hat wie die Karten der Übersicht keinen Rahmen und eine Ecke von 20 px. Die Holo-Folie reicht bis an die Kante. */
+.board-wrap,
+.mudoku .case-layout,
+.mudoku .solution,
+.word-ladder .ladder-game {
+  border: 0;
+  border-radius: 20px;
+}
+/* Sudoku: Das Raster hat wie auf der kleinen Karte Abstand zum Rand und einen eigenen Rahmen. */
+.board-wrap { padding: 12px; background: var(--bg); }
+#board { border: 1.5px solid var(--strong-line); border-radius: 6px; overflow: hidden; }
+.cell:nth-child(n+73) { border-bottom: 0; }
+/* Die Fußzeile sitzt 11 px über dem unteren Rand, wie in der Übersicht. */
+.board-wrap > .card-foot { margin: 11px -1px -1px; }
+.mudoku .case-layout > .card-foot { padding: 0 11px 11px; }
+.word-ladder .ladder-game > .card-foot { margin: 16px -9px -9px; }
+/* Namensschild und Fortschritt sind durchsichtig: nur eine feine helle Linie und ein dunkler Schein um die Schrift, damit sie auf dem Bild lesbar bleibt. */
+.csw-tag {
+  background: transparent;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+  text-shadow: 0 0 2px #000, 0 0 6px #000;
+}
+
+/* OHNE PILLEN · Level-Zeile und Kartenfuß stehen als freier Text mittig, ohne Fläche und ohne Rand.
+   Ein dunkler Schein um die Schrift hält sie auf dem Bild lesbar. */
+.level-line p,
+.card-foot {
+  text-shadow: 0 0 2px #000, 0 0 6px #000, 0 0 12px color-mix(in srgb, #000 70%, transparent);
+}
+.card-foot { justify-content: center; gap: 0; }
+.csw-tag {
+  padding: 4px 0;
+  box-shadow: none;
+}
+
+/* SPIELE-PILLE OBEN · Die Pille steht nicht mehr unten rechts, sondern mittig direkt unter der Level-Zeile und scrollt mit. */
+.header-pager {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: fit-content;
+  margin: 10px auto 0;
+}
+
+.account-dialog {
+  width: min(380px, calc(100vw - 32px));
+  padding: 22px 22px 18px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, #fff 10%, transparent), transparent 60%), color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge);
+}
+.account-dialog::backdrop { background: color-mix(in srgb, #000 45%, transparent); }
+.account-dialog h2 { margin: 0 0 10px; font-size: 18px; font-weight: 500; }
+.account-dialog p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
+.account-dialog .account-muted { color: var(--muted); font-size: 12px; }
+.account-dialog a { color: inherit; }
+.account-form { display: grid; gap: 8px; margin-bottom: 12px; }
+.account-form label { font-size: 12px; color: var(--muted); }
+.account-form input {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 10px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  font: inherit;
+}
+.account-dialog :is(.account-form, .account-actions) button {
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 999px;
+  background: transparent;
+}
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.account-status:empty { display: none; }
+.account-close { position: absolute; top: 10px; right: 14px; padding: 4px; border: 0; background: transparent; font-size: 20px; line-height: 1; color: var(--muted); }
+
+/* STARTBEREICH · Über jeder Spielseite liegt ein Bereich so hoch wie der Bildschirm. Darunter folgt die eigentliche Seite,
+   die wieder mindestens einen ganzen Bildschirm füllt. svh ist die Höhe bei eingeblendeter Browserleiste, so springt auf dem Handy nichts. */
+body[data-game] {
+  min-height: 200svh;
+  grid-template-rows: 100svh auto minmax(min-content, 1fr) auto;
+}
+.hero {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  scroll-snap-align: start;
+  text-shadow: 0 0 2px #000, 0 0 12px #000, 0 0 28px color-mix(in srgb, #000 60%, transparent);
+}
+.hero-title { margin: 0; font-family: 'Bitcount Grid Double', var(--font); font-size: clamp(56px, 14vw, 150px); font-weight: 500; line-height: 1; letter-spacing: 0; }
+.hero-tagline { margin: 0; font-size: clamp(16px, 2.4vw, 22px); font-weight: 300; }
+/* Der Portfolio-Link hat eine weiße Unterstreichung, damit man sieht, dass man ihn anklicken kann.
+   Eine durchsichtige Unterstreichung würde trotzdem den dunklen Textschatten des Startbereichs bekommen und als dunkle Linie erscheinen. */
+.hero-tagline a { color: inherit; text-decoration: underline #fff 1px; text-underline-offset: .25em; }
+.hero-button {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, #fff 18%, transparent), transparent 60%), var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge);
+}
+/* Beim Scrollen rastet die Seite sanft am Startbereich oder am Anfang der Spielseite ein. proximity rastet nur in der Nähe ein,
+   so bleibt eine lange Seite wie Mudoku frei scrollbar. */
+html:has(body[data-game]) { scroll-snap-type: y proximity; }
+body[data-game] > header { scroll-snap-align: start; }
+/* Solange der Startbereich zu sehen ist, sieht man nur ihn: Die schwebenden Leisten und die Level-Linie sind ausgeblendet. */
+.level-progress { transition: opacity .3s; }
+html.at-hero .level-progress { opacity: 0; pointer-events: none; }
+
+/* Das Hintergrundbild erscheint erst beim Rätsel. Im Startbereich bleibt der Grund schwarz, beim Hinunterscrollen blendet das Bild weich ein. */
+body::before { transition: opacity .6s ease; }
+html.at-hero body::before { opacity: 0; }
+/* Der Holo-Schimmer aus hero-effect.js liegt als Fläche hinter Titel und Knopf im Startbereich. */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+.hero-canvas.is-ready { opacity: 1; }
+
+/* Die drei Knöpfe im Startbereich stehen nebeneinander. „Los geht’s“ ist etwas heller, er ist der Hauptweg. */
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.hero-button { color: var(--ink); text-decoration: none; font-family: var(--font); line-height: 1.2; }
+.hero-start { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, #fff 32%, transparent), transparent 65%), color-mix(in srgb, #fff 14%, transparent); }
+.hero-filter { position: absolute; width: 0; height: 0; }
+
+/* TITEL · „mori“ steigt beim Laden aus dem Wasser auf, wabert leicht wie unter der Oberfläche,
+   und ein heller Lichtstreifen zieht langsam durch die Buchstaben.
+   Die Schrift ist durchsichtig; sichtbar ist ein Farbverlauf, der nur innerhalb der Buchstaben gezeichnet wird (background-clip: text). */
+.hero-title span {
+  display: inline-block;
+  padding: 0 .06em .08em;
+  color: transparent;
+  background: linear-gradient(100deg, #dff8ee 0%, #ffffff 30%, #a8f0dc 42%, #ffffff 50%, #dff8ee 62%, #ffffff 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* Ein Schatten auf durchsichtiger Schrift würde durchscheinen. drop-shadow folgt dagegen der sichtbaren Form. */
+  text-shadow: none;
+  filter: url(#hero-water) drop-shadow(0 0 22px color-mix(in srgb, #9ff5d8 40%, transparent)) drop-shadow(0 2px 2px color-mix(in srgb, #000 60%, transparent));
+  animation: hero-shine 8s linear infinite, hero-rise 1.8s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes hero-shine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+@keyframes hero-rise { from { opacity: 0; translate: 0 28px; } }
+@media (prefers-reduced-motion: reduce) { .hero-title span { animation: none; filter: drop-shadow(0 2px 2px #000); } }
+
+/* HOVER IM STARTBEREICH · Der Titel hebt sich etwas, leuchtet stärker, und der Lichtstreifen läuft schneller.
+   Die stärkeren Wellen im Titel kommen aus site-shell.js. */
+.hero-title span { transition: scale .6s cubic-bezier(.2, .7, .2, 1), translate .6s cubic-bezier(.2, .7, .2, 1); }
+@media (hover: hover) {
+  .hero-title span:hover {
+    scale: 1.1;
+    translate: 0 -10px;
+    filter: url(#hero-water) drop-shadow(0 0 18px color-mix(in srgb, #c8fff0 90%, transparent)) drop-shadow(0 0 60px color-mix(in srgb, #6ff0c4 80%, transparent)) drop-shadow(0 2px 2px color-mix(in srgb, #000 60%, transparent));
+    animation-duration: 1.6s, 1.8s;
+  }
+  /* Die Knöpfe heben sich, werden heller und bekommen einen grünlichen Lichtrand wie Wasser im Gegenlicht. */
+  .hero-button { transition: translate .25s cubic-bezier(.2, .7, .2, 1.4), scale .25s cubic-bezier(.2, .7, .2, 1.4), background-color .25s ease, box-shadow .25s ease; }
+  .hero-button:hover {
+    translate: 0 -5px;
+    scale: 1.08;
+    background-color: color-mix(in srgb, #bff7e4 32%, transparent);
+    box-shadow: var(--glass-edge), 0 0 0 1.5px color-mix(in srgb, #d6fff1 85%, transparent), 0 0 26px 2px color-mix(in srgb, #7ff0c8 70%, transparent), 0 14px 30px -8px color-mix(in srgb, #3fd9a4 70%, transparent);
+    text-shadow: 0 0 10px color-mix(in srgb, #c8fff0 90%, transparent);
+  }
+  .hero-button:active { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-title span:hover { scale: none; translate: none; }
+  .hero-button:hover { translate: none; scale: none; }
+}
+/* Die Sprachwahl steht im Kontofenster als zwei Knöpfe nebeneinander. */
+.account-language { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
+.account-language .languages { gap: 6px; align-items: center; }
+.account-language button { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 999px; background: transparent; color: var(--muted); }
+.account-language button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); text-decoration: none; }
+
+/* BLÜTEN IM STARTBEREICH · Sie liegen auf dem Wasser, über dem Bild und unter Titel und Knöpfen, und lassen sich antippen.
+   Außen dreht und schaukelt die Blüte, innen wird sie beim Antippen groß. So stören sich die beiden Bewegungen nicht. */
+.hero-flowers { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+/* Titel, Untertitel und Knöpfe liegen über den Blüten. */
+.hero > :not(.hero-canvas, .hero-flowers, .hero-filter) { position: relative; z-index: 1; }
+/* Treiben die Blüten (hero-effect.js), setzt das Skript ihren Platz selbst. Dann gilt die feste Lage nicht mehr. */
+.hero-flowers.is-drifting .hero-flower { left: 0 !important; top: 0 !important; animation: none; }
+.hero-flower {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% 0;
+  rotate: var(--turn);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  filter: brightness(.88) drop-shadow(0 5px 6px color-mix(in srgb, #000 55%, transparent));
+  animation: hero-flower-bob 5s ease-in-out var(--delay) infinite;
+}
+.hero-flower svg { display: block; width: 100%; height: 100%; overflow: visible; transition: scale .2s ease; }
+.hero-flower ellipse { fill: #fbfbf4; }
+.hero-flower circle { fill: #f2c94c; }
+.hero-flower.is-popping svg { animation: hero-flower-pop .7s cubic-bezier(.2, .8, .2, 1.3); }
+@keyframes hero-flower-bob {
+  50% { translate: -50% 6px; rotate: calc(var(--turn) + 12deg); }
+}
+@keyframes hero-flower-pop {
+  35% { scale: 1.9; }
+  100% { scale: 1; }
+}
+@media (hover: hover) {
+  .hero-flower:hover svg { scale: 1.12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-flower { animation: none; }
+  .hero-flower.is-popping svg { animation-duration: .35s; }
+}
+
+/* Auf der Spielkarte zeigt der Mauszeiger, dass ein Klick auf freie Fläche zur Übersicht führt. */
+:is(.board-wrap, .mudoku .case-layout, .mudoku .solution, .word-ladder .ladder-game) { cursor: pointer; }
+:is(.board-wrap, .mudoku .case-layout, .mudoku .solution, .word-ladder .ladder-game) :is(input, textarea) { cursor: text; }
+/* Die Blüten erscheinen zusammen mit dem Wasser, damit sie nicht kurz auf Schwarz schweben.
+   Ohne WebGL gibt es keine Wasserfläche. Dann zeige ich die Blüten gleich. */
+.hero-flowers { opacity: 0; transition: opacity 1.2s ease; }
+.hero:has(.hero-canvas.is-ready) .hero-flowers,
+.hero:not(:has(.hero-canvas)) .hero-flowers { opacity: 1; }

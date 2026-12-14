@@ -15,8 +15,8 @@ mori kann Konten anbieten. Wer sich anmeldet, hat seinen Fortschritt auf allen G
 1. **Projekt anlegen:** Auf https://supabase.com ein Konto anlegen und ein Projekt erstellen. Als Region **Frankfurt (eu-central-1)** wählen, damit die Daten in der EU liegen.
 2. **Tabelle anlegen:** Im Projekt unter **SQL Editor → New query** den Inhalt von `docs/supabase.sql` einfügen und **Run** drücken.
 3. **Erlaubte Adressen eintragen:** Unter **Authentication → URL Configuration**:
-   - **Site URL:** `https://ashwite.github.io/brainly/pages/sudoku.html`
-   - **Redirect URLs:** `https://ashwite.github.io/brainly/**` und zum Testen `http://127.0.0.1:4173/**`
+   - **Site URL:** `https://ashwite.github.io/mori/pages/sudoku.html`
+   - **Redirect URLs:** `https://ashwite.github.io/mori/**` und zum Testen `http://127.0.0.1:4173/**`
 4. **Zugangsdaten eintragen:** Unter **Project Settings → API** die **Project URL** und den **anon/publishable key** in `scripts/account-config.js` eintragen. Den **service_role/secret key** niemals eintragen. Er umgeht alle Zugriffsregeln.
 5. **Vertrag prüfen:** Der Auftragsverarbeitungsvertrag (Data Processing Addendum, DPA) unter https://supabase.com/legal/dpa ist laut seinem ersten Absatz Teil der Nutzungsbedingungen (https://supabase.com/terms). Er gilt also automatisch, sobald man den Bedingungen beim Anlegen des Kontos zustimmt. Eine eigene Unterschrift braucht es nicht. Ich lese ihn trotzdem einmal und lege mir eine PDF-Kopie mit Datum ab, als Nachweis.
 6. **Datenschutzerklärung ergänzen:** Den Entwurf unten in `pages/datenschutz.html` übernehmen und die alten Sätze anpassen, nach denen keine Daten das Gerät verlassen.

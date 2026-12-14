@@ -10,15 +10,22 @@
 // Dafür muss die Zeichenreihenfolge der z-index sein und nicht die Tiefe. Die Bühne ist deshalb flach (kein preserve-3d),
 // und die Perspektive sitzt auf der Bühne selbst, ausgerichtet auf die Mitte des Blocks.
 const CardSwap = (() => {
-  const STEP_X = 34
-  const STEP_Y = 26
-  const STEP_Z = 70
-  const slot = k => `translate3d(${k * STEP_X}px, ${-k * STEP_Y}px, ${-k * STEP_Z}px) skewY(6deg)`
-
   // cards ist eine Liste aus { id, content }. content ist das Element, das auf der Karte liegt.
   // onFront meldet nach jedem Tausch, welche Karte jetzt vorne liegt.
   // onPick meldet, dass jemand die vordere Karte angetippt hat. Ohne onPick schickt ein Tippen die Karte nach hinten.
-  return function createCardSwap(cards, { width = 360, height = 350, cardWidth = 196, cardHeight = 246, onFront, onPick } = {}) {
+  // stepX, stepY und stepZ sind der Versatz von einer Karte zur nächsten. perspective ist der Abstand zum Auge: kleiner heißt mehr 3D.
+  // depth ist die Zahl der sichtbaren Karten. Alle weiteren warten unsichtbar hinter der letzten sichtbaren.
+  // vanish ist der Fluchtpunkt als CSS-Wert. Ohne Angabe liegt er in der Mitte des Stapels.
+  // Liegt er oben rechts außerhalb, schrumpfen die hinteren Karten dorthin und schauen weiter hervor.
+  return function createCardSwap(cards, {
+    width = 360, height = 350, cardWidth = 196, cardHeight = 246,
+    stepX = 34, stepY = 26, stepZ = 70, perspective = 1000, depth = Infinity, vanish,
+    onFront, onPick,
+  } = {}) {
+    const slot = k => {
+      const d = Math.min(k, depth - 1)
+      return `translate3d(${d * stepX}px, ${-d * stepY}px, ${-d * stepZ}px) skewY(6deg)`
+    }
     const root = document.createElement('div')
     root.className = 'csw'
     root.style.width = `${width}px`
@@ -27,6 +34,10 @@ const CardSwap = (() => {
     stage.className = 'csw-stage'
     stage.style.width = `${cardWidth}px`
     stage.style.height = `${cardHeight}px`
+    // Ohne vanish liegt der Fluchtpunkt in der Mitte zwischen vorderster und hinterster sichtbarer Karte.
+    const shown = Math.min(cards.length, depth) - 1
+    stage.style.perspective = `${perspective}px`
+    stage.style.perspectiveOrigin = vanish ?? `${cardWidth / 2 + (shown * stepX) / 2}px ${cardHeight / 2 - (shown * stepY) / 2}px`
     root.append(stage)
 
     let order = cards.map(card => card.id)
@@ -48,6 +59,8 @@ const CardSwap = (() => {
         const el = els[id]
         el.style.zIndex = String(cards.length - k)
         el.style.setProperty('--t', slot(k))
+        // Karten hinter der letzten sichtbaren blende ich aus. Sie liegen schon auf deren Platz und tauchen beim Vorrücken dort auf.
+        el.style.setProperty('--o', k < depth ? '1' : '0')
         el.toggleAttribute('data-front', k === 0)
         el.inert = k !== 0
       })
@@ -102,8 +115,15 @@ const CardSwap = (() => {
         const quick = far / Math.max(1, performance.now() - d.t) > 0.6
         // Ein Druck ohne Bewegung wählt die Karte aus.
         if (ev.type !== 'pointercancel' && far < 6 && onPick) { settle(); onPick(order[0]); return }
-        // Ein Druck, oder ein Zug, der weit oder schnell genug war: nach hinten.
-        if (ev.type !== 'pointercancel' && (far < 6 || far > 70 || (quick && far > 24))) { swap(1); return }
+        // Ein Druck ohne onPick: nach hinten.
+        if (ev.type !== 'pointercancel' && far < 6) { swap(1); return }
+        // Ein Zug, der weit oder schnell genug war, blättert. Nach links oder oben kommt die nächste Karte, nach rechts oder unten die vorige.
+        // Es zählt die Achse, auf der man mehr gezogen hat.
+        if (ev.type !== 'pointercancel' && (far > 50 || (quick && far > 20))) {
+          const along = Math.abs(d.dx) >= Math.abs(d.dy) ? d.dx : d.dy
+          swap(along < 0 ? 1 : -1)
+          return
+        }
         // Nicht weit genug: Die Karte federt auf den vorderen Platz zurück.
         settle()
       }

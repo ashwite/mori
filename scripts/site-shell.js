@@ -41,12 +41,21 @@
     </nav>
   </header>`)
 
-  // Impressum und Datenschutz stehen klein ganz oben rechts auf der Seite: auf den Spielseiten über dem Startbereich, sonst über der Kopfzeile.
+  // Ganz oben rechts auf der Seite stehen klein die Ansichtsknöpfe und daneben Impressum und Datenschutz:
+  // auf den Spielseiten über dem Startbereich, sonst über der Kopfzeile.
   // Sie liegen außerhalb der Kopfzeile, damit sie sich an der Seite ausrichten und nicht an der Kopfzeile.
+  // + und − ändern die Schriftgröße, ø schaltet die schlichte Ansicht. Was sie tun, steht in view-settings.js.
   document.body.insertAdjacentHTML('afterbegin', `
-  <nav class="corner-links" aria-label="Infos" data-label="infoNavigation">
-    ${infoLinks}
-  </nav>`)
+  <div class="corner-links">
+    <div class="view-controls" role="group" data-label="viewSettings" aria-label="Ansicht">
+      <button type="button" data-view="larger" data-label="textLarger" aria-label="Schrift größer">+</button>
+      <button type="button" data-view="smaller" data-label="textSmaller" aria-label="Schrift kleiner">−</button>
+      <button type="button" data-view="plain" data-label="plainView" aria-label="Schlichte Ansicht: schwarz auf weiß, ohne Bilder" aria-pressed="false">ø</button>
+    </div>
+    <nav aria-label="Infos" data-label="infoNavigation">
+      ${infoLinks}
+    </nav>
+  </div>`)
 
   // STARTBEREICH · Auf den Spielseiten steht über allem ein großer Startbereich, so hoch wie der Bildschirm.
   // Wer ankommt, sieht nur ihn. Scrollt man hinunter, kommt die eigentliche Seite, scrollt man hoch, wieder der Startbereich.

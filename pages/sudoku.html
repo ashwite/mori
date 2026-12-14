@@ -39,13 +39,14 @@
   </script>
   <!-- Im Stylesheet sammle ich gemeinsame Regeln und ergänze für jedes Spiel eigene Regeln. -->
   <!-- Ich wähle das Hintergrundbild des Tages, bevor die Seite gezeichnet wird. -->
+  <script src="../scripts/view-settings.js?v=1"></script>
   <script src="../scripts/wallpaper.js?v=1"></script>
-  <link rel="stylesheet" href="../styles/style.css?v=348">
+  <link rel="stylesheet" href="../styles/style.css?v=354">
   <!-- Ich lade zuerst die Spiellogik und dann das Speichern. defer wartet mit der Ausführung, bis das HTML eingelesen ist. -->
   <!-- Ich lade Übersetzungen und gemeinsame Bedienelemente zuerst. defer wartet, bis die Seite eingelesen ist. -->
-  <script src="../scripts/text.js?v=56" defer></script>
+  <script src="../scripts/text.js?v=57" defer></script>
   <!-- Ich erzeuge Navigation und Kopfzeile aus der gemeinsamen Vorlage. -->
-  <script src="../scripts/site-shell.js?v=81" defer></script>
+  <script src="../scripts/site-shell.js?v=83" defer></script>
   <!-- Ich lege im Startbereich ein Ghibli-Bild unter eine bewegte Wasseroberfläche (WebGL). -->
   <script src="../scripts/hero-effect.js?v=5" defer></script>
   <!-- Ich mache die Kopfzeile zu Glas, das den Inhalt darunter biegt. -->
@@ -66,8 +67,8 @@
   <script src="../scripts/account-config.js?v=3" defer></script>
   <script src="../scripts/account.js?v=6" defer></script>
   <!-- Ein zweiter Klick auf den Spielnamen zeigt die letzten und nächsten Rätsel als Kartenstapel. -->
-  <script src="../scripts/card-swap.js?v=2" defer></script>
-  <script src="../scripts/puzzle-overview.js?v=18" defer></script>
+  <script src="../scripts/card-swap.js?v=4" defer></script>
+  <script src="../scripts/puzzle-overview.js?v=20" defer></script>
 </head>
 <!-- Ich gebe mit data-game an, welche Spiellogik app.js starten soll. -->
 <body data-game="sudoku">

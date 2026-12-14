@@ -112,7 +112,7 @@ header {
   padding-inline: 3px;
   border-radius: 999px;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   letter-spacing: .01em;
   /* Wie echtes Glas: kein Weichzeichner, die Mitte bleibt klar. Oben schimmert ein Hauch Licht, unten fast nichts. */
   background:
@@ -228,7 +228,7 @@ main {
 /* Ich lege für h1, h2, h3, h4, h5, h6 die Schriftfamilie fest. */
 h1, h2, h3, h4, h5, h6 { font-family: var(--font); }
 /* Ich lege für h1 die Außenabstände, die Schriftgröße und die Zeilenhöhe fest. */
-h1 { margin: 12px 0 4px; font-size: 22px; line-height: 1.35; font-weight: 400; }
+h1 { margin: 12px 0 4px; font-size: calc(22px * var(--text-scale, 1)); line-height: 1.35; font-weight: 400; }
 /* Ich blende Meldungen optisch aus und halte sie für Screenreader erreichbar. */
 .sr-only {
   position: absolute;
@@ -245,17 +245,17 @@ h1 { margin: 12px 0 4px; font-size: 22px; line-height: 1.35; font-weight: 400; }
 /* Ich passe die Abstände für kleine Bildschirme an. */
 @media (max-width: 700px) {
   /* Auf kleinen Bildschirmen lege ich für html die Schriftgröße fest. */
-  html { font-size: 15px; }
+  html { font-size: calc(15px * var(--text-scale, 1)); }
   /* Auf kleinen Bildschirmen lege ich für .header-top die Höhe und die Innenabstände fest. */
   .header-top { height: 52px; padding: 0 20px; }
   /* Auf kleinen Bildschirmen rücke ich die drei Bereiche der Kopfzeile enger zusammen. */
   .header-top { gap: 6px; }
-  .header-pager { --pill-gap: 12px; font-size: 13px; }
+  .header-pager { --pill-gap: 12px; font-size: calc(13px * var(--text-scale, 1)); }
   .pager-link { padding-inline: 9px; }
   /* Auf kleinen Bildschirmen lege ich für main die maximale Breite, die Abstände zwischen den Elementen und die Innenabstände fest. */
   main { max-width: 510px; gap: 25px; padding: 12px 20px 24px; }
   /* Auf kleinen Bildschirmen lege ich für h1 die Schriftgröße und die Außenabstände fest. */
-  h1 { font-size: 19px; margin: 8px 0 0; }
+  h1 { font-size: calc(19px * var(--text-scale, 1)); margin: 8px 0 0; }
 }
 
 /* SEITENWECHSEL · Beim Blättern zwischen meinen Seiten blende ich weich über, statt hart zu springen. */
@@ -315,10 +315,12 @@ body > header { align-self: start; }
   white-space: nowrap;
   text-shadow: 0 0 2px #000, 0 0 6px #000;
   display: flex;
-  gap: 12px;
-  font-size: 10px;
+  align-items: center;
+  gap: 14px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: .02em;
 }
+.corner-links nav { display: flex; gap: 12px; }
 .corner-links a {
   padding-block: 2px;
   color: var(--ink);
@@ -361,7 +363,7 @@ html:lang(en) .help-de { display: none; }
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: transparent;
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale, 1));
   /* Selbst eingetragene Zahlen stehen in dünner Schrift. */
   font-weight: 300;
 }
@@ -408,7 +410,7 @@ html:lang(en) .help-de { display: none; }
 /* Ich lege für #numbers button die Höhe, den Rahmen und die Rundung fest. */
 #numbers button { height: 48px; border: 1px solid var(--line); border-radius: 7px; }
 /* Ich lege für #numbers button die seitlichen Innenabstände und die Schriftgröße fest. */
-#numbers button { padding-inline: 0; font-size: 20px; font-weight: 300; }
+#numbers button { padding-inline: 0; font-size: calc(20px * var(--text-scale, 1)); font-weight: 300; }
 /* Beim Drüberfahren zeige ich um eine Zahlentaste eine feine Linie. */
 #numbers button:hover { outline: 1px solid var(--ink); outline-offset: -1px; }
 
@@ -418,13 +420,13 @@ html:lang(en) .help-de { display: none; }
 /* Auf kleinen Bildschirmen verwende ich kleinere Zahlen und Tastenabstände. */
 @media (max-width: 700px) {
   /* Auf kleinen Bildschirmen lege ich für .cell die Schriftgröße fest. */
-  .cell { font-size: 18px; }
+  .cell { font-size: calc(18px * var(--text-scale, 1)); }
   /* Auf kleinen Bildschirmen lege ich für #numbers die Abstände zwischen den Elementen fest. */
   #numbers { gap: 5px; }
   /* Auf kleinen Bildschirmen lege ich für #numbers button die Höhe fest. */
   #numbers button { height: 44px; }
   /* Auf kleinen Bildschirmen lege ich für #numbers button die Schriftgröße fest. */
-  #numbers button { font-size: 17px; }
+  #numbers button { font-size: calc(17px * var(--text-scale, 1)); }
 }
 
 /* Ich gebe beim Drücken der Zahlentasten eine kurze visuelle Rückmeldung. */
@@ -449,7 +451,7 @@ html:lang(en) .help-de { display: none; }
 /* Ich rahme Fallakte, Flurplan und Auflösung mit denselben Theme-Farben ein. */
 .mudoku .panel { border: 1px solid var(--line); border-radius: 9px; padding: 16px; }
 /* Ich lege für .mudoku .panel h2 die Außenabstände, die Schriftgröße und das Schriftgewicht fest. */
-.mudoku .panel h2 { margin: 0; font-size: 18px; font-weight: 500; }
+.mudoku .panel h2 { margin: 0; font-size: calc(18px * var(--text-scale, 1)); font-weight: 500; }
 /* Ich lege für .mudoku .panel p die senkrechten Außenabstände fest. */
 .mudoku .panel p { margin-block: 2px; }
 /* Ich rücke die nummerierten Hinweise ein, damit ihre Nummern und der Text Platz haben. */
@@ -689,7 +691,7 @@ html.glass-still :is(.board-wrap, #numbers button, .word-ladder .ladder-entry) {
   margin: 0 auto;
   padding-inline: 30px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 500;
   /* Ich setze die Buchstaben etwas weiter auseinander, das wirkt bei kleiner Schrift ruhiger. */
   letter-spacing: .12em;
@@ -795,13 +797,13 @@ html.glass-still :is(.board-wrap, #numbers button, .word-ladder .ladder-entry) {
 /* Ich stelle die Schrift auf kleinen Bildschirmen kompakter dar und lasse iOS-Eingabefelder mindestens 16 px groß. */
 @media (max-width: 700px) {
   /* Auf kleinen Bildschirmen lege ich für .mudoku .panel h2 die Schriftgröße fest. */
-  .mudoku .panel h2 { font-size: 17px; }
+  .mudoku .panel h2 { font-size: calc(17px * var(--text-scale, 1)); }
   /* Auf kleinen Bildschirmen lege ich für .word-ladder .ladder-words dd die Schriftgröße fest. */
   .word-ladder .ladder-words dd { font-size: 1.65rem; }
   /* Auf kleinen Bildschirmen lege ich für .character-celebration p die Schriftgröße fest. */
   .character-celebration p { font-size: clamp(22px, 4.5vw, 32px); }
   /* Auf kleinen Bildschirmen lege ich für .word-ladder .ladder-entry input, .mudoku .panel select die Schriftgröße fest. */
-  .word-ladder .ladder-entry input, .mudoku .panel select { font-size: 16px; }
+  .word-ladder .ladder-entry input, .mudoku .panel select { font-size: max(16px, calc(16px * var(--text-scale, 1))); }
 }
 /* IMPRESSUM */
 /* Ich bemesse Kopfzeile und Inhalt im Impressum nach ihrer tatsächlichen Höhe. */
@@ -830,9 +832,7 @@ body[data-page="impressum"] > .legal-page {
   left: 30px;
   bottom: 24px;
   /* Flach, damit die Zeichenreihenfolge der z-index ist: Eine Karte, die nach hinten geht, liegt sofort hinten.
-     Der Fluchtpunkt ist die Mitte des Blocks. */
-  perspective: 1000px;
-  perspective-origin: 150px 95px;
+     Perspektive und Fluchtpunkt setzt card-swap.js, weil sie von der Größe des Stapels abhängen. */
 }
 /* Eine Karte ist ein Inhalt ohne Rahmen. Inhalt und Karte haben dieselbe Ecke von 20 px. */
 .csw-card {
@@ -842,7 +842,8 @@ body[data-page="impressum"] > .legal-page {
   /* Die Karte hat keinen Rahmen. Das Bild reicht bis an die Kante. */
   color: var(--ink);
   transform: var(--t);
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: var(--o, 1);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease;
   backface-visibility: hidden;
 }
 /* Die vordere Karte öffnet beim Antippen ihr Rätsel, deshalb zeigt sie die Hand zum Klicken. Wegziehen geht weiterhin. */
@@ -883,17 +884,17 @@ body:has(.puzzle-overview:not([hidden])) main { visibility: hidden; }
 .sov-card > :not(.holo-foil, .csw-tag) { position: relative; }
 /* Mudoku: Titel und Einleitung des Falls. Die Einleitung kürze ich nach sieben Zeilen ab. */
 .sov-case { padding: 18px 16px; display: grid; gap: 8px; align-content: start; }
-.sov-case strong { font-size: 15px; font-weight: 500; line-height: 1.25; }
-.sov-case p { margin: 0; font-size: 11px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
+.sov-case strong { font-size: calc(15px * var(--text-scale, 1)); font-weight: 500; line-height: 1.25; }
+.sov-case p { margin: 0; font-size: calc(11px * var(--text-scale, 1)); line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
 /* Wodoku: Start- und Zielwort groß untereinander. */
-.sov-ladder { display: grid; justify-items: center; align-content: center; gap: 6px; height: calc(100% - 56px); font-size: 26px; letter-spacing: .08em; }
-.sov-ladder span:nth-child(2) { font-size: 16px; color: var(--muted); }
+.sov-ladder { display: grid; justify-items: center; align-content: center; gap: 6px; height: calc(100% - 56px); font-size: calc(26px * var(--text-scale, 1)); letter-spacing: .08em; }
+.sov-ladder span:nth-child(2) { font-size: calc(16px * var(--text-scale, 1)); color: var(--muted); }
 .sov-board {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   margin: 12px;
   aspect-ratio: 1;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 300;
   /* Das kleine Raster bekommt einen Rahmen in der Farbe der Blocklinien, damit es auf der Karte wie ein eigenes Sudoku wirkt. */
   border: 1.5px solid var(--strong-line);
@@ -1044,12 +1045,12 @@ span.csw-tag { pointer-events: none; }
   box-shadow: var(--glass-edge);
 }
 .account-dialog::backdrop { background: color-mix(in srgb, #000 45%, transparent); }
-.account-dialog h2 { margin: 0 0 10px; font-size: 18px; font-weight: 500; }
-.account-dialog p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
-.account-dialog .account-muted { color: var(--muted); font-size: 12px; }
+.account-dialog h2 { margin: 0 0 10px; font-size: calc(18px * var(--text-scale, 1)); font-weight: 500; }
+.account-dialog p { margin: 0 0 12px; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.45; }
+.account-dialog .account-muted { color: var(--muted); font-size: calc(12px * var(--text-scale, 1)); }
 .account-dialog a { color: inherit; }
 .account-form { display: grid; gap: 8px; margin-bottom: 12px; }
-.account-form label { font-size: 12px; color: var(--muted); }
+.account-form label { font-size: calc(12px * var(--text-scale, 1)); color: var(--muted); }
 .account-form input {
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
@@ -1066,7 +1067,7 @@ span.csw-tag { pointer-events: none; }
 }
 .account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .account-status:empty { display: none; }
-.account-close { position: absolute; top: 10px; right: 14px; padding: 4px; border: 0; background: transparent; font-size: 20px; line-height: 1; color: var(--muted); }
+.account-close { position: absolute; top: 10px; right: 14px; padding: 4px; border: 0; background: transparent; font-size: calc(20px * var(--text-scale, 1)); line-height: 1; color: var(--muted); }
 
 /* STARTBEREICH · Über jeder Spielseite liegt ein Bereich so hoch wie der Bildschirm. Darunter folgt die eigentliche Seite,
    die wieder mindestens einen ganzen Bildschirm füllt. svh ist die Höhe bei eingeblendeter Browserleiste, so springt auf dem Handy nichts. */
@@ -1176,7 +1177,7 @@ html.at-hero body::before { opacity: 0; }
   .hero-button:hover { translate: none; scale: none; }
 }
 /* Die Sprachwahl steht im Kontofenster als zwei Knöpfe nebeneinander. */
-.account-language { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
+.account-language { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; font-size: calc(13px * var(--text-scale, 1)); color: var(--muted); }
 .account-language .languages { gap: 6px; align-items: center; }
 .account-language button { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 999px; background: transparent; color: var(--muted); }
 .account-language button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); text-decoration: none; }
@@ -1227,3 +1228,92 @@ html.at-hero body::before { opacity: 0; }
 .hero-flowers { opacity: 0; transition: opacity 1.2s ease; }
 .hero:has(.hero-canvas.is-ready) .hero-flowers,
 .hero:not(:has(.hero-canvas)) .hero-flowers { opacity: 1; }
+
+/* SCHRIFTGRÖSSE · view-settings.js setzt --text-scale am obersten Element (z. B. 1.15). Jede Schriftgröße oben ist mit diesem Faktor
+   multipliziert, nur der Startbereich nicht. Text ohne eigene Größe erbt sie von html und wächst deshalb mit. */
+html { font-size: calc(16px * var(--text-scale, 1)); }
+
+/* ANSICHTSKNÖPFE · + und − ändern die Schriftgröße, ø schaltet die schlichte Ansicht. Sie stehen ganz oben rechts links neben Impressum und Datenschutz.
+   Sie sehen aus wie die Links daneben: nur das Zeichen, ohne Fläche. Ihre Größe bleibt fest, damit sie beim Vergrößern nicht wegspringen.
+   Die Knöpfe sind breiter als das Zeichen, damit man sie am Handy gut trifft. */
+.view-controls { display: flex; gap: 2px; }
+.view-controls button {
+  min-width: 22px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink);
+}
+.view-controls button:disabled { opacity: .35; cursor: default; }
+/* Ist die schlichte Ansicht an, ist das ø unterstrichen, wie die aktive Sprache. */
+.view-controls button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+
+/* SCHLICHTE ANSICHT (ø) · html.plain macht alles außer dem Startbereich schwarz auf weiß und blendet alle Bilder aus:
+   das Hintergrundbild, die Bilder auf den Karten und die Holo-Folie. Glas, Schatten und Lichtkanten fallen weg, jede Fläche bekommt
+   stattdessen eine schwarze Linie. Der Startbereich und die Info-Links darüber bleiben, wie sie sind.
+   Die Farben setze ich auf jedes Kind von body statt auf :root. Sonst würde auch der Startbereich hell, weil er die Farben erbt.
+   --muted und die anderen Mischfarben rechne ich hier neu aus: Eigene Eigenschaften erben den fertigen Wert, nicht die Formel. */
+html.plain { color-scheme: light; }
+html.plain body { background: #fff; color: #000; }
+html.plain body::before { display: none; }
+html.plain .hero { background: #000; color: var(--ink); color-scheme: dark; }
+html.plain body > :not(.hero, .corner-links),
+html.plain body:not([data-game]) > .corner-links {
+  --bg: #fff;
+  --ink: #000;
+  --muted: #444;
+  --line: color-mix(in srgb, #000 28%, #fff);
+  --strong-line: #000;
+  --related: color-mix(in srgb, #000 6%, transparent);
+  --same: color-mix(in srgb, #000 12%, transparent);
+  --selected: color-mix(in srgb, #000 20%, transparent);
+  --glass-tint: #fff;
+  --glass-filter: none;
+  --glass-edge: inset 0 0 0 1px #000;
+  color: var(--ink);
+}
+html.plain :is(body > :not(.hero, .corner-links), body:not([data-game]) > .corner-links),
+html.plain :is(body > :not(.hero, .corner-links), body:not([data-game]) > .corner-links) :is(*, *::before, *::after) {
+  text-shadow: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  /* !important schlägt auch das Kartenbild, das holo-card.js direkt am Element setzt. */
+  background-image: none !important;
+}
+html.plain .holo-foil { display: none; }
+/* Flächen, die vorher Glas oder Bild waren, sind jetzt weiß mit einer schwarzen Linie.
+   #numbers steht nicht in derselben Liste: :is() nimmt die Spezifität seines stärksten Eintrags, eine ID würde sonst die ganze Liste
+   so stark machen, dass sie spätere Regeln für einzelne Flächen übermalt. */
+html.plain #numbers button,
+html.plain :is(.board-wrap, .mudoku .case-layout, .mudoku .solution, .word-ladder .ladder-game, .word-ladder .ladder-entry,
+  .legal-page, .header-pager, .csw-tag, .sov-card, .account-dialog, .overview-nav button) {
+  background-color: var(--bg);
+  border: 1px solid var(--ink);
+}
+/* holo-card.js setzt das Kartenbild direkt am Element als background. Dieselbe Kurzschreibweise macht auch die Farbe durchsichtig,
+   deshalb braucht die weiße Fläche hier !important. Sonst schauen in der Übersicht die hinteren Karten durch die vordere. */
+html.plain :is(.sov-card, .holo-ready) { background-color: var(--bg) !important; }
+
+/* ÜBERSICHT: VOR UND ZURÜCK · Unter dem Stapel stehen zwei Pfeile und die Nummer der vorderen Karte.
+   Am Handy blättert man so mit einem Tippen, ohne die Karte genau wegziehen zu müssen. */
+.overview-nav { display: flex; align-items: center; gap: 14px; font-size: calc(13px * var(--text-scale, 1)); text-shadow: 0 0 2px #000, 0 0 6px #000; }
+.overview-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge);
+}
+.overview-nav output { min-width: 4.5ch; text-align: center; font-variant-numeric: tabular-nums; }

@@ -112,16 +112,41 @@
 
     overlay.replaceChildren()
     overlay.setAttribute('aria-label', text('Rätsel-Übersicht', 'Puzzle overview'))
+    // Unter dem Stapel: zurück, Nummer der vorderen Karte, vor.
+    const nav = document.createElement('div')
+    nav.className = 'overview-nav'
+    nav.innerHTML = `
+      <button type="button" data-step="-1" aria-label="${translate('overviewPrevious')}">‹</button>
+      <output aria-live="polite"></output>
+      <button type="button" data-step="1" aria-label="${translate('overviewNext')}">›</button>`
+    const counter = nav.querySelector('output')
+    nav.addEventListener('click', event => {
+      const step = event.target.closest('[data-step]')?.dataset.step
+      if (step === '1') stack?.next()
+      else if (step === '-1') stack?.previous()
+    })
+    // Am Handy ist wenig Platz in der Breite. Die Karten werden größer, die hinteren liegen vor allem höher statt weiter rechts,
+    // und es sind höchstens vier zu sehen. Die kürzere Perspektive und der Fluchtpunkt oben rechts lassen den Stapel tiefer wirken.
+    const phone = matchMedia('(max-width: 700px)').matches
+    const cardWidth = Math.min(230, innerWidth - 130)
+    const cardHeight = Math.round(cardWidth * 1.255)
+    const layout = phone
+      ? { cardWidth, cardHeight, stepX: 18, stepY: 36, stepZ: 90, perspective: 650, depth: 4, vanish: '110% -40%', width: cardWidth + 104, height: cardHeight + 160 }
+      : {}
     stack = CardSwap(cards, {
-      // Ein Tippen irgendwo auf die vordere Karte öffnet ihr Rätsel, genau wie der Name unten. Geblättert wird mit Scrollen oder Wegziehen.
+      ...layout,
+      // Ein Tippen irgendwo auf die vordere Karte öffnet ihr Rätsel, genau wie der Name unten.
+      // Geblättert wird mit Scrollen, Wischen oder den Pfeilen unter dem Stapel.
       onPick: id => overlay.querySelector(`.csw-card[data-front] .csw-tag`)?.click(),
-      // Nach jedem Tausch setze ich den Fokus sofort auf den Namen der vorderen Karte. Die alte vordere Karte ist jetzt inert und hätte den Fokus sonst verloren.
-      onFront: () => {
-        if (!overlay.hidden) overlay.querySelector('.csw-card[data-front] .csw-tag')?.focus()
+      // Nach jedem Tausch zeige ich die neue Nummer und setze den Fokus auf den Namen der vorderen Karte.
+      // Die alte vordere Karte ist jetzt inert und hätte den Fokus sonst verloren. Blättert man mit den Pfeilen, bleibt der Fokus dort.
+      onFront: id => {
+        counter.value = `${cards.findIndex(card => card.id === id) + 1} / ${cards.length}`
+        if (!overlay.hidden && !nav.contains(document.activeElement)) overlay.querySelector('.csw-card[data-front] .csw-tag')?.focus()
       },
     })
-    // Wie man die Übersicht bedient, steht auf der Hilfe-Seite. Hier zeige ich nur die Karten.
-    overlay.append(stack.element)
+    // Wie man die Übersicht bedient, steht auf der Hilfe-Seite.
+    overlay.append(stack.element, nav)
     overlay.hidden = false
     // Glanz, Folie und Neigung kommen auf den Inhalt der Karte, nicht auf die Karte selbst.
     // Die Karte gehört dem Stapel: Ihre Transformation ist ihr Platz. Zwei Skripte auf derselben Transformation würden sich überschreiben.

@@ -61,6 +61,10 @@ Zwischen Deutsch und Englisch wechselst du im Fenster, das sich über **Anmelden
 
 Die Anleitungen zu allen Spielen findest du über **Anleitung** im Startbereich auf der Seite [Hilfe](pages/hilfe.html). [Impressum](pages/impressum.html) und [Datenschutz](pages/datenschutz.html) stehen klein ganz oben rechts auf der Seite.
 
+## Ansicht
+
+Ganz oben rechts, neben Impressum und Datenschutz, stehen drei Knöpfe. **+** und **−** machen die Schrift größer oder kleiner, **ø** schaltet die schlichte Ansicht ein: alles außer dem Startbereich schwarz auf weiß, ohne Hintergrundbild, Kartenbilder und Glas. Die Wahl merkt sich der Browser. Das macht `scripts/view-settings.js`. Es läuft schon im `<head>`, damit beim Laden nicht kurz die alte Ansicht aufblitzt.
+
 ## Hintergrund des Tages
 
 Hinter den Rätseln liegt jeden Tag ein anderes Bild aus einem Studio-Ghibli-Film. Die 47 Bilder in `assets/hintergruende/` laufen in einer gemischten Reihenfolge durch: Erst wenn jedes einmal dran war, beginnt eine neue, anders gemischte Runde. Um Mitternacht wechselt das Bild. Das macht `scripts/wallpaper.js`, die Quellen stehen in [docs/quellen.md](docs/quellen.md).

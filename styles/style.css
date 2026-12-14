@@ -1070,9 +1070,13 @@ span.csw-tag { pointer-events: none; }
 .account-close { position: absolute; top: 10px; right: 14px; padding: 4px; border: 0; background: transparent; font-size: calc(20px * var(--text-scale, 1)); line-height: 1; color: var(--muted); }
 
 /* STARTBEREICH · Über jeder Spielseite liegt ein Bereich so hoch wie der Bildschirm. Darunter folgt die eigentliche Seite,
-   die wieder mindestens einen ganzen Bildschirm füllt. svh ist die Höhe bei eingeblendeter Browserleiste, so springt auf dem Handy nichts. */
+   die wieder mindestens einen ganzen Bildschirm füllt.
+   Am iPhone ist „ein Bildschirm“ nicht immer gleich hoch: Oben auf der Seite sind Safaris Leisten eingeblendet (svh, kleiner),
+   beim Hinunterscrollen fahren sie weg (lvh, größer). Der Startbereich ist deshalb svh hoch, die Rätselseite darunter lvh.
+   Wäre auch sie nur svh hoch, endete die Seite zu früh: Die Kopfzeile käme nie ganz nach oben,
+   und über dem Rätsel bliebe ein Streifen vom Startbereich stehen. */
 body[data-game] {
-  min-height: 200svh;
+  min-height: calc(100svh + 100lvh);
   grid-template-rows: 100svh auto minmax(min-content, 1fr) auto;
 }
 .hero {
@@ -1127,6 +1131,15 @@ html.at-hero body::before { opacity: 0; }
 
 /* Die drei Knöpfe im Startbereich stehen nebeneinander. „Los geht’s“ ist etwas heller, er ist der Hauptweg. */
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+/* Am Handy ist der Titel größer, damit er den Startbereich trägt, und die drei Knöpfe passen in eine Reihe statt zwei plus einer.
+   env(safe-area-inset-…) hält Abstand zur Kamera-Aussparung und zum Home-Balken. */
+@media (max-width: 700px) {
+  .hero { padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+  .hero-title { font-size: min(22vw, 120px); }
+  .hero-tagline { font-size: 17px; }
+  .hero-actions { flex-wrap: nowrap; gap: 8px; }
+  .hero-button { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
+}
 .hero-button { color: var(--ink); text-decoration: none; font-family: var(--font); line-height: 1.2; }
 .hero-start { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, #fff 32%, transparent), transparent 65%), color-mix(in srgb, #fff 14%, transparent); }
 .hero-filter { position: absolute; width: 0; height: 0; }
